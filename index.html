@@ -20,6 +20,8 @@ body{-webkit-tap-highlight-color:transparent}
 .bk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .bk button,.bk label{background:transparent;color:#fff;border:1px solid #ffffff40;border-radius:10px;min-height:40px;padding:0 14px;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center}
 .bk input{display:none}
+.bkl{color:#c6d6e6;font-size:14px;align-self:center;padding:0 6px}
+.auth .pol{color:#a9bed3;font-size:14px;justify-self:center}
 
 /* VOICE work: a personal money tool, dense and exact
    IDEA a bank statement crossed with a monthly cash plan
@@ -145,6 +147,7 @@ tfoot td{font-weight:600;border-bottom:0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--sea);color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 24px #0004;font-size:15px;z-index:5}
 .toast button{background:var(--sky);color:var(--sea);border:0;border-radius:8px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer}
 .mobile-only{display:none}
+.nativo #authGoogle,.nativo .auth .or,.nativo #inst{display:none!important}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.chart{order:-1}.cols{grid-template-columns:minmax(0,1fr)}.formwrap{order:-1}.mobile-only{display:inline-flex}.formwrap:not(.open) .panel{display:none}}
 @media(max-width:600px){.fig{min-height:250px}.mes{min-width:0;font-size:17px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td.d{grid-column:1/-1;font-size:13px;color:var(--mute)}.stack td.desc{grid-column:1}.stack td.num{grid-column:2;grid-row:2}.stack td.st{grid-column:1}.stack td.ops{grid-column:2;text-align:right}.stack tfoot tr{border:0}}
 .tabbar,.sheet-x,.grab{display:none}
@@ -298,7 +301,7 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
       </div>
     </div>
     <div class="note" id="note">Carregando…</div>
-    <div class="bk"><button id="exp">Exportar backup</button><label>Importar backup<input type="file" id="imp" accept="application/json,.json"></label><button id="inst" hidden>Instalar app</button><button id="lembBtn">Lembretes</button><button id="sair" hidden>Sair</button></div>
+    <div class="bk"><button id="exp">Exportar backup</button><label>Importar backup<input type="file" id="imp" accept="application/json,.json"></label><button id="inst" hidden>Instalar app</button><button id="lembBtn">Lembretes</button><button id="sair" hidden>Sair</button><button id="excluir" hidden>Excluir conta</button><a class="bkl" href="privacidade.html">Privacidade</a></div>
   </div>
 </header>
 
@@ -399,6 +402,7 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
     <button class="link" type="button" id="authSwitch">Não tem conta? Criar conta</button>
     <div class="or">ou</div>
     <button class="btn ghost" type="button" id="authGoogle">Entrar com Google</button>
+    <a class="pol" href="privacidade.html">Política de privacidade</a>
   </form>
 </div>
 <nav class="tabbar" aria-label="Navegação">
@@ -417,6 +421,10 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
 <script type="module">
 import {interpretar} from './voz.js';
 {
+// Rodando dentro do app Android/iOS (Capacitor)?
+const NATIVO=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const PL=NATIVO?window.Capacitor.Plugins:{};
+if(NATIVO)document.documentElement.classList.add('nativo');
 const $=s=>document.querySelector(s);
 const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 const brl0=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
@@ -475,7 +483,7 @@ async function boot(){
     return;
   }
   S.mode='cloud';render();note('Conectando…');
-  let app,authM,fs;const V='https://www.gstatic.com/firebasejs/10.14.1/';
+  let app,authM,fs;const V=NATIVO?'./vendor/firebase/':'https://www.gstatic.com/firebasejs/10.14.1/';
   try{
     [app,authM,fs]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]);
   }catch(e){showAuth();authMsg('Sem conexão para carregar o login. Verifique a internet e abra o app de novo.','err');return}
@@ -486,16 +494,16 @@ async function boot(){
   catch(e){db=fs.getFirestore(fapp)}
   if(cfg.emulator){authM.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});fs.connectFirestoreEmulator(db,'127.0.0.1',8080)} // só para testes locais
   setupAuth(auth,authM);
-  FB={V,cfg,fapp,fs,db};
+  FB={V,cfg,fapp,fs,db,auth,authM};
   let unsub=null,unsubL=null;
   authM.onAuthStateChanged(auth,u=>{
     if(unsub){unsub();unsub=null}
     if(unsubL){unsubL();unsubL=null}
     cloud=null;rows=new Map();S.loaded=false;LC=null;
-    if(!u){$('#sair').hidden=true;showAuth();render();note('');return}
+    if(!u){$('#sair').hidden=true;$('#excluir').hidden=true;showAuth();render();note('');return}
     hideAuth();
     cloud={fs,db,uid:u.uid};
-    $('#sair').hidden=false;
+    $('#sair').hidden=false;$('#excluir').hidden=false;
     $('#sair').onclick=()=>authM.signOut(auth);
     note('Conectado como '+(u.email||'usuário')+'. Seus dados sincronizam entre aparelhos.');
     render();
@@ -571,7 +579,7 @@ $('#imp').onchange=async e=>{
 let installEv=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;$('#inst').hidden=false});
 $('#inst').onclick=async()=>{if(!installEv)return;installEv.prompt();await installEv.userChoice;installEv=null;$('#inst').hidden=true};
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(!NATIVO&&'serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 /* ---------- sample data ---------- */
 async function seed(){
@@ -784,9 +792,11 @@ $('#tabComp').onclick=()=>irPara('comp');
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight')$('#next').click()});
 
 /* ---------- lançamento por voz ---------- */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const SR=NATIVO?null:(window.SpeechRecognition||window.webkitSpeechRecognition);
+const SRN=NATIVO?PL.SpeechRecognition:null;
 let rec=null,ouvindo=false;
-if(!SR){$('#mic').hidden=true;$('#tabFala').hidden=true;$('#f-fala').placeholder='Digite ou use o microfone do teclado: luz 210 dia 15'}
+if(SRN)SRN.available().then(r=>{if(!r.available){$('#mic').hidden=true;$('#tabFala').hidden=true}}).catch(()=>{});
+if(!SR&&!SRN){$('#mic').hidden=true;$('#tabFala').hidden=true;$('#f-fala').placeholder='Digite ou use o microfone do teclado: luz 210 dia 15'}
 function aplicarFala(){
   const txt=$('#f-fala').value.trim();if(!txt)return;
   const cats=[...new Set([...rows.values()].map(r=>r.cat).filter(Boolean))];
@@ -809,7 +819,23 @@ function aplicarFala(){
 }
 $('#f-fala').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();aplicarFala()}});
 $('#f-fala').addEventListener('change',aplicarFala);
+async function ouvirNativo(){
+  if(ouvindo){try{await SRN.stop()}catch(e){}return}
+  try{
+    const p=await SRN.requestPermissions();
+    if(p.speechRecognition!=='granted'){$('#vozInfo').textContent='Permita o microfone nas configurações do aparelho para lançar por voz.';return}
+    await SRN.removeAllListeners();
+    let ultimo='';
+    await SRN.addListener('partialResults',d=>{const t=(d.matches&&d.matches[0])||'';if(t){ultimo=t;$('#f-fala').value=t}});
+    await SRN.addListener('listeningState',d=>{
+      if(d.status==='started'){ouvindo=true;$('#mic').classList.add('on');$('#vozInfo').textContent='Ouvindo… diga algo como "conta de luz 210 reais dia 15".'}
+      else{ouvindo=false;$('#mic').classList.remove('on');if(ultimo)aplicarFala();else $('#vozInfo').textContent='Não ouvi nada. Toque no microfone e fale de novo.'}
+    });
+    await SRN.start({language:'pt-BR',maxResults:1,partialResults:true,popup:false});
+  }catch(e){ouvindo=false;$('#mic').classList.remove('on');$('#vozInfo').textContent='Não consegui ouvir. Tente de novo ou digite no campo.'}
+}
 function ouvir(){
+  if(SRN)return ouvirNativo();
   if(!SR)return;
   if(ouvindo&&rec){rec.stop();return}
   rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
@@ -842,20 +868,20 @@ async function salvarLemb(campos){
 function renderLemb(){
   const el=$('#lembBody');
   if(S.mode!=='cloud'||!cloud){el.innerHTML='<p class="st">Os lembretes precisam de login, porque os avisos são enviados pelo servidor mesmo com o app fechado.</p>';return}
-  const c=lcfg(),tok=meuToken(),ativoAqui=!!(tok&&c.tokens&&c.tokens[tok]&&typeof Notification!=='undefined'&&Notification.permission==='granted');
+  const c=lcfg(),tok=meuToken(),ativoAqui=!!(tok&&c.tokens&&c.tokens[tok]&&(NATIVO||(typeof Notification!=='undefined'&&Notification.permission==='granted')));
   const nAparelhos=Object.keys(c.tokens||{}).length;
-  const suporta='Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
+  const suporta=NATIVO?!!PL.FirebaseMessaging:('Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window);
   let st;
   if(lembMsg)st=`<p class="st ${lembMsg[0]}">${esc(lembMsg[1])}</p>`;
   else if(ativoAqui)st=`<p class="st ok">Notificações ativas neste aparelho${nAparelhos>1?' e em mais '+(nAparelhos-1):''}.</p>`;
-  else if(ehIOS&&!instalado)st=`<p class="st">No iPhone, os avisos só funcionam com o app instalado: no Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>. Abra pelo ícone e volte aqui.</p>`;
+  else if(ehIOS&&!instalado&&!NATIVO)st=`<p class="st">No iPhone, os avisos só funcionam com o app instalado: no Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>. Abra pelo ícone e volte aqui.</p>`;
   else if(!suporta)st=`<p class="st err">Este navegador não aceita notificações. Use o Chrome, o Edge ou o app instalado.</p>`;
   else if(typeof Notification!=='undefined'&&Notification.permission==='denied')st=`<p class="st err">As notificações estão bloqueadas para este site. Libere nas configurações do navegador (cadeado ao lado do endereço) e tente de novo.</p>`;
   else st=`<p class="st">Ative para receber os avisos neste aparelho.${nAparelhos?' Já há '+nAparelhos+' aparelho(s) recebendo.':''}</p>`;
   const max=Math.max(...c.dias,0);
   const prox=[...rows.values()].filter(r=>!r.pago&&(r.tipo==='despesa'||c.receitas)&&r.venc>=TODAY&&diasAte(r.venc)<=Math.max(max,7)).sort((a,b)=>a.venc.localeCompare(b.venc)).slice(0,6);
   el.innerHTML=st+`
-  <div><button class="btn${ativoAqui?' ghost':''}" id="lembAtivar" ${(!suporta||(ehIOS&&!instalado))&&!ativoAqui?'disabled':''}>${ativoAqui?'Desativar neste aparelho':'Ativar notificações neste aparelho'}</button></div>
+  <div><button class="btn${ativoAqui?' ghost':''}" id="lembAtivar" ${(!suporta||(ehIOS&&!instalado&&!NATIVO))&&!ativoAqui?'disabled':''}>${ativoAqui?'Desativar neste aparelho':'Ativar notificações neste aparelho'}</button></div>
   <div><div class="lab">Quando avisar (pode marcar mais de um)</div><div class="pills" id="lembDias">${DIAS.map(([d,l])=>`<button class="pill" data-d="${d}" aria-pressed="${c.dias.includes(d)}">${l}</button>`).join('')}</div></div>
   <label>Horário do aviso<select id="lembHora">${Array.from({length:17},(_,i)=>i+6).map(h=>`<option value="${h}"${h===c.hora?' selected':''}>${h}h</option>`).join('')}</select></label>
   <label class="check"><input type="checkbox" id="lembAtr" ${c.atrasadas?'checked':''}>Lembrar todo dia das contas atrasadas</label>
@@ -868,9 +894,22 @@ function renderLemb(){
   $('#lembRec').onchange=e=>{LC={...(LC||{}),receitas:e.target.checked};salvarLemb({receitas:e.target.checked})};
   $('#lembAtivar').onclick=()=>ativoAqui?desativarPush():ativarPush();
 }
+async function ativarPushNativo(){
+  const P=PL.FirebaseMessaging;
+  const perm=await P.requestPermissions();
+  if(perm.receive!=='granted')throw {msg:'Você não permitiu as notificações. Libere em Configurações > Apps > Finanças > Notificações.'};
+  try{await P.createChannel({id:'vencimentos',name:'Vencimentos',description:'Lembretes de contas a pagar',importance:4,visibility:1})}catch(e){}
+  const {token}=await P.getToken();
+  if(!token)throw {msg:'Não consegui registrar este aparelho. Tente de novo.'};
+  const c=lcfg(),plat=window.Capacitor.getPlatform();
+  await FB.fs.setDoc(FB.fs.doc(FB.db,'lembretes',cloud.uid),{dias:c.dias,hora:c.hora,atrasadas:c.atrasadas,receitas:c.receitas,fuso:'America/Sao_Paulo',tokens:{[token]:{criado:Date.now(),aparelho:plat==='ios'?'iPhone (app da loja)':'Android (app da loja)',plataforma:plat}}},{merge:true});
+  try{localStorage.setItem('fin-token',token)}catch(e){}
+  lembMsg=['ok','Pronto! Este aparelho vai receber os avisos às '+c.hora+'h.'];
+}
 async function ativarPush(){
   const b=$('#lembAtivar');b.disabled=true;b.textContent='Ativando…';
   try{
+    if(NATIVO){await ativarPushNativo();renderLemb();return}
     if(!FB.cfg.vapidKey)throw {msg:'Falta a chave de notificações (vapidKey) no firebase-config.js.'};
     const perm=await Notification.requestPermission();
     if(perm!=='granted')throw {msg:'Você não permitiu as notificações. Para ativar depois, libere nas configurações do navegador.'};
@@ -879,9 +918,9 @@ async function ativarPush(){
     const reg=await navigator.serviceWorker.ready;
     const token=await M.getToken(M.getMessaging(FB.fapp),{vapidKey:FB.cfg.vapidKey,serviceWorkerRegistration:reg});
     if(!token)throw {msg:'Não consegui registrar este aparelho. Tente de novo.'};
-    const ap=(ehIOS?'iPhone':/android/i.test(navigator.userAgent)?'Android':'Computador')+(instalado?' (app)':' (navegador)');
+    const ap=(ehIOS?'iPhone':/android/i.test(navigator.userAgent)?'Android':'Computador')+(instalado?' (app web)':' (navegador)');
     const c=lcfg();
-    await FB.fs.setDoc(FB.fs.doc(FB.db,'lembretes',cloud.uid),{dias:c.dias,hora:c.hora,atrasadas:c.atrasadas,receitas:c.receitas,fuso:'America/Sao_Paulo',tokens:{[token]:{criado:Date.now(),aparelho:ap}}},{merge:true});
+    await FB.fs.setDoc(FB.fs.doc(FB.db,'lembretes',cloud.uid),{dias:c.dias,hora:c.hora,atrasadas:c.atrasadas,receitas:c.receitas,fuso:'America/Sao_Paulo',tokens:{[token]:{criado:Date.now(),aparelho:ap,plataforma:'web'}}},{merge:true});
     try{localStorage.setItem('fin-token',token)}catch(e){}
     reg.showNotification('Lembretes ativados',{body:'Você vai ser avisado dos vencimentos às '+c.hora+'h.',icon:'icons/icon-192.png',badge:'icons/icon-192.png'}).catch(()=>{});
     lembMsg=['ok','Pronto! Este aparelho vai receber os avisos.'];
@@ -892,7 +931,7 @@ async function desativarPush(){
   const tok=meuToken();
   try{
     if(tok)await FB.fs.updateDoc(FB.fs.doc(FB.db,'lembretes',cloud.uid),new FB.fs.FieldPath('tokens',tok),FB.fs.deleteField());
-    try{const M=await import(FB.V+'firebase-messaging.js');await M.deleteToken(M.getMessaging(FB.fapp))}catch(e){}
+    try{if(NATIVO)await PL.FirebaseMessaging.deleteToken();else{const M=await import(FB.V+'firebase-messaging.js');await M.deleteToken(M.getMessaging(FB.fapp))}}catch(e){}
     try{localStorage.removeItem('fin-token')}catch(e){}
     lembMsg=['ok','Este aparelho não vai mais receber avisos.'];
   }catch(e){lembMsg=['err','Não foi possível desativar ('+(e.code||e.message)+').']}
@@ -969,6 +1008,48 @@ function renderComp(){
   }</tbody><tfoot><tr><td>Total</td>${colT.map(v=>`<td>${v?esc(k(v)):'—'}</td>`).join('')}<td>${esc(k(colT.reduce((a,b)=>a+b,0)))}</td><td>${esc(k(colT.reduce((a,b)=>a+b,0)/n))}</td>${n>1?`<td>${varia(colT)}</td>`:''}</tr></tfoot></table>`;
 }
 if(location.hash==='#comparativo')setTimeout(()=>irPara('comp'),0);
+
+/* ---------- excluir conta (exigência das lojas e da LGPD) ---------- */
+$('#excluir').onclick=async()=>{
+  if(!cloud||!FB)return;
+  const ok=await ask('Excluir sua conta?','Isso apaga para sempre todos os seus lançamentos, lembretes e o seu login. Se quiser guardar uma cópia, cancele e use "Exportar backup" antes.',[['sim','Excluir tudo'],['','Cancelar']]);
+  if(!ok)return;
+  const u=FB.auth.currentUser;if(!u)return;
+  // a exclusão exige login recente: pede a senha de novo
+  const senha=await pedirSenha(u.email);if(senha===null)return;
+  try{
+    await FB.authM.reauthenticateWithCredential(u,FB.authM.EmailAuthProvider.credential(u.email,senha));
+  }catch(e){toastMsg(e.code==='auth/invalid-credential'||e.code==='auth/wrong-password'?'Senha incorreta. Nada foi apagado.':'Não foi possível confirmar a senha ('+e.code+').');return}
+  try{
+    toastMsg('Apagando seus dados…');
+    const uid=u.uid,ids=[...rows.keys()];
+    for(let i=0;i<ids.length;i+=400){const b=FB.fs.writeBatch(FB.db);ids.slice(i,i+400).forEach(id=>b.delete(FB.fs.doc(FB.db,'users',uid,'lancamentos',id)));await b.commit()}
+    await FB.fs.deleteDoc(FB.fs.doc(FB.db,'lembretes',uid));
+    if(NATIVO&&PL.FirebaseMessaging)try{await PL.FirebaseMessaging.deleteToken()}catch(e){}
+    try{localStorage.removeItem('fin-token');localStorage.removeItem('fin-lanc')}catch(e){}
+    await FB.authM.deleteUser(u);
+    toastMsg('Sua conta e seus dados foram excluídos.');
+  }catch(e){console.error(e);toastMsg('Não foi possível excluir tudo ('+(e.code||e.message)+'). Tente de novo.')}
+};
+function pedirSenha(email){return new Promise(res=>{
+  $('#askT').textContent='Confirme sua senha';$('#askP').textContent='Para sua segurança, digite a senha da conta '+email+'.';
+  const o=$('#askO');o.innerHTML='';
+  const i=document.createElement('input');i.type='password';i.autocomplete='current-password';i.placeholder='Senha';
+  const b1=document.createElement('button');b1.className='btn';b1.textContent='Excluir minha conta';
+  const b2=document.createElement('button');b2.className='btn ghost';b2.textContent='Cancelar';
+  b1.onclick=()=>{if(!i.value){i.focus();return}$('#ask').hidden=true;res(i.value)};b2.onclick=()=>{$('#ask').hidden=true;res(null)};
+  i.onkeydown=e=>{if(e.key==='Enter')b1.click()};
+  o.append(i,b1,b2);$('#ask').hidden=false;i.focus();
+})}
+
+/* ---------- botão voltar do Android ---------- */
+if(NATIVO&&PL.App)PL.App.addListener('backButton',()=>{
+  if(!$('#ask').hidden){$('#ask').hidden=true;return}
+  if(!$('#lemb').hidden){$('#lemb').hidden=true;lembMsg=null;return}
+  if($('#formwrap').classList.contains('open')){closeForm();return}
+  if(S.view==='comp'){irPara('mes');return}
+  PL.App.minimizeApp?PL.App.minimizeApp():PL.App.exitApp();
+});
 
 resetForm();
 boot();

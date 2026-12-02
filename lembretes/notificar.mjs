@@ -73,11 +73,17 @@ async function main() {
     if (!aviso) { console.log(`- ${uid.slice(0, 6)}…: nada para avisar`); if (!SIMULAR && !FORCAR) await doc.ref.update({ ultimoEnvio: HOJE }); continue; }
     console.log(`- ${uid.slice(0, 6)}…: "${aviso.title}" para ${tokens.length} aparelho(s)`);
     if (SIMULAR) { console.log('  ' + aviso.body.replace(/\n/g, '\n  ')); continue; }
-    const res = await fcm.sendEachForMulticast({
-      tokens,
-      data: { title: aviso.title, body: aviso.body, url: APP_URL, tag: 'vencimentos-' + HOJE },
-      webpush: { headers: { Urgency: 'high', TTL: String(12 * 3600) } }
+    // Navegador (PWA) recebe só dados e o nosso sw.js mostra a notificação;
+    // app da loja (Android/iOS) recebe uma notificação nativa.
+    const tag = 'vencimentos-' + HOJE;
+    const msgs = tokens.map(token => {
+      const plat = (c.tokens[token] && c.tokens[token].plataforma) || 'web';
+      if (plat === 'android') return { token, notification: aviso, data: { url: APP_URL },
+        android: { priority: 'high', notification: { channelId: 'vencimentos', icon: 'ic_stat_notify', color: '#0a2540', tag } } };
+      if (plat === 'ios') return { token, notification: aviso, apns: { payload: { aps: { sound: 'default', 'thread-id': 'vencimentos' } } } };
+      return { token, data: { title: aviso.title, body: aviso.body, url: APP_URL, tag }, webpush: { headers: { Urgency: 'high', TTL: String(12 * 3600) } } };
     });
+    const res = await fcm.sendEach(msgs);
     const mortos = [];
     res.responses.forEach((r, i) => {
       if (r.success) enviados++;

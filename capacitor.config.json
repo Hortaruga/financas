@@ -1,0 +1,18 @@
+{
+  "appId": "com.hortaruga.financas",
+  "appName": "Finanças",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0a2540"
+  },
+  "plugins": {
+    "FirebaseMessaging": {
+      "presentationOptions": ["alert", "badge", "sound"]
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0a2540",
+      "overlaysWebView": false
+    }
+  }
+}
