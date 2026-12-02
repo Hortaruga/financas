@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada pessoa só lê e escreve os próprios lançamentos.
+    match /users/{uid}/lancamentos/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.tipo in ['receita', 'despesa']
+        && request.resource.data.valor is number
+        && request.resource.data.desc is string && request.resource.data.desc.size() <= 80
+        && request.resource.data.venc is string;
+    }
+    // Todo o resto fica fechado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -58,7 +58,41 @@ h1{font-size:clamp(30px,4.2vw,44px);line-height:1.05;letter-spacing:-.02em;font-
 .chart{display:flex;flex-direction:column}
 .chart h2{font-size:18px;font-weight:500;margin:0 0 4px}
 .chart p{margin:0;color:#a9bed3;font-size:14px}
-.fig{position:relative;min-height:300px;flex:1}
+.fig{position:relative;min-height:300px;flex:1;margin-top:10px}
+.chead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px 16px}
+.chead .seg{border-color:#ffffff40}
+.chead .seg button{color:#fff;min-height:36px;padding:6px 14px}
+.chead .seg button+button{border-left-color:#ffffff40}
+.chead .seg button[aria-pressed=true]{background:#fff;color:var(--sea)}
+.cats{position:absolute;inset:0;display:flex;align-items:stretch;gap:10px;overflow-x:auto;scrollbar-width:thin}
+.cat{flex:1 0 66px;max-width:140px;display:flex;flex-direction:column;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:center}
+.cat .col{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;border-bottom:1px solid #ffffff55;padding-top:24px}
+.cat .b{position:relative;min-height:3px}
+.cat .val{position:absolute;left:-6px;right:-6px;bottom:100%;padding-bottom:4px;font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cat .stk{display:flex;flex-direction:column-reverse;height:100%;border-radius:6px 6px 0 0;overflow:hidden;transition:filter .15s}
+.cat:hover .stk,.cat:focus-visible .stk{filter:brightness(1.15)}
+.cat .stk i{display:block;width:100%}
+.cat .nm{font-size:13px;color:#dbe7f2;margin-top:6px;line-height:1.2;min-height:2.4em;overflow-wrap:break-word}
+.cat .pc{font-size:12px;color:#a9bed3}
+.cempty{position:absolute;inset:0;display:grid;place-items:center;color:#a9bed3;border:1px dashed #ffffff33;border-radius:12px}
+.auth{position:fixed;inset:0;z-index:20;background:var(--sea);color:#fff;overflow:auto;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.auth .box{width:100%;max-width:380px;display:grid;gap:14px}
+.auth img{width:84px;height:84px;border-radius:20px;background:#fff;padding:6px}
+.auth h1{font-size:32px}
+.auth p{margin:0;color:#c6d6e6}
+.auth label{color:#c6d6e6}
+.auth input{background:#fff;color:var(--sea);border-color:#fff}
+.auth .btn{background:var(--sky);color:var(--sea);border-color:var(--sky);width:100%}
+.auth .btn.ghost{background:transparent;color:#fff;border-color:#ffffff55}
+.auth .link{background:none;border:0;color:var(--sky);font:inherit;font-size:15px;cursor:pointer;padding:6px 0;text-decoration:underline;justify-self:start}
+.auth .or{display:flex;align-items:center;gap:10px;color:#a9bed3;font-size:14px}
+.auth .or::before,.auth .or::after{content:"";flex:1;height:1px;background:#ffffff33}
+.auth .msg{min-height:1.4em;font-size:15px}
+.auth .msg.err{color:#ffb3c6}
+.auth .msg.ok{color:#9ff0c8}
+.migr{margin:0 0 14px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--sky) 18%,transparent);border:1px solid color-mix(in srgb,var(--sky) 60%,transparent);font-size:15px}
+.migr .acts{margin-top:8px}
+.migr .btn{min-height:38px;padding:6px 12px;font-size:14px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig text{font:13px "Hanken Grotesk",system-ui,sans-serif;fill:#c6d6e6;paint-order:stroke;stroke:var(--sea);stroke-width:4px}
 .note{margin-top:14px;font-size:13px;color:#a9bed3}
@@ -110,7 +144,7 @@ tfoot td{font-weight:600;border-bottom:0}
 .toast button{background:var(--sky);color:var(--sea);border:0;border-radius:8px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer}
 .mobile-only{display:none}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.chart{order:-1}.cols{grid-template-columns:minmax(0,1fr)}.formwrap{order:-1}.mobile-only{display:inline-flex}.formwrap:not(.open) .panel{display:none}}
-@media(max-width:600px){.fig{min-height:240px}.mes{min-width:0;font-size:17px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td.d{grid-column:1/-1;font-size:13px;color:var(--mute)}.stack td.desc{grid-column:1}.stack td.num{grid-column:2;grid-row:2}.stack td.st{grid-column:1}.stack td.ops{grid-column:2;text-align:right}.stack tfoot tr{border:0}}
+@media(max-width:600px){.fig{min-height:250px}.mes{min-width:0;font-size:17px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td.d{grid-column:1/-1;font-size:13px;color:var(--mute)}.stack td.desc{grid-column:1}.stack td.num{grid-column:2;grid-row:2}.stack td.st{grid-column:1}.stack td.ops{grid-column:2;text-align:right}.stack tfoot tr{border:0}}
 .tabbar,.sheet-x,.grab{display:none}
 .scrim{position:fixed;inset:0;background:#0009;z-index:5}
 @media(max-width:700px){
@@ -121,7 +155,9 @@ h1{font-size:26px}
 .mes{flex:1}
 .chart h2{font-size:22px;font-weight:600;letter-spacing:-.01em}
 .chart p{display:none}
-.fig{min-height:190px}
+.fig{min-height:250px}
+.cat{flex-basis:78px}
+.cat .nm{font-size:12px}
 .legend{font-size:12px;gap:4px 10px}
 .kpi{padding:12px}
 .kpi .v{font-size:21px}
@@ -176,20 +212,21 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
         <div class="split" id="split"></div>
       </div>
       <div class="chart">
-        <h2 id="chartTitle">Saldo previsto do mês</h2>
-        <p>Soma acumulada de receitas menos despesas, dia a dia, pelo vencimento.</p>
+        <div class="chead">
+          <div><h2 id="chartTitle">Por categoria</h2>
+          <p>Total do mês inteiro por categoria. Toque numa coluna para ver os lançamentos dela.</p></div>
+          <div class="seg" id="cTipo"><button data-v="despesa" aria-pressed="true">Despesas</button><button data-v="receita" aria-pressed="false">Receitas</button></div>
+        </div>
         <div class="fig" id="fig"></div>
         <div class="legend">
-          <span><i class="dot" style="background:var(--sky)"></i>Previsto</span>
-          <span><i class="dot" style="background:#fff"></i>Realizado até hoje</span>
-          <span><i class="dot" style="background:var(--ok)"></i>Pago</span>
+          <span><i class="dot" style="background:var(--ok)"></i>Pago / recebido</span>
           <span><i class="dot" style="background:var(--wait)"></i>Em aberto</span>
           <span><i class="dot" style="background:var(--pink)"></i>Atrasado</span>
         </div>
       </div>
     </div>
     <div class="note" id="note">Carregando…</div>
-    <div class="bk"><button id="exp">Exportar backup</button><label>Importar backup<input type="file" id="imp" accept="application/json,.json"></label><button id="inst" hidden>Instalar app</button></div>
+    <div class="bk"><button id="exp">Exportar backup</button><label>Importar backup<input type="file" id="imp" accept="application/json,.json"></label><button id="inst" hidden>Instalar app</button><button id="sair" hidden>Sair</button></div>
   </div>
 </header>
 
@@ -227,6 +264,7 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
         <h2 style="margin:0">Lançamentos</h2>
         <button class="btn mobile-only" id="toggleForm">+ Novo lançamento</button>
       </div>
+      <div id="migr"></div>
       <div id="overdue"></div>
       <div class="filters">
         <div class="seg" id="fTipo"><button data-v="todos" aria-pressed="true">Todos</button><button data-v="receita" aria-pressed="false">Receitas</button><button data-v="despesa" aria-pressed="false">Despesas</button></div>
@@ -238,6 +276,21 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
   </div>
 </main>
 <div id="scrim" class="scrim" hidden></div>
+<div class="auth" id="auth" hidden>
+  <form class="box" id="authForm" autocomplete="on">
+    <img src="icons/icon-192.png" alt="">
+    <h1 id="authTitle">Entrar</h1>
+    <p id="authSub">Entre para ver seus lançamentos em qualquer aparelho.</p>
+    <label>E-mail<input id="a-email" type="email" autocomplete="email" required></label>
+    <label id="a-pass-l">Senha<input id="a-pass" type="password" autocomplete="current-password" minlength="6" required></label>
+    <div class="msg" id="authMsg" role="status"></div>
+    <button class="btn" type="submit" id="authGo">Entrar</button>
+    <button class="link" type="button" id="authForgot">Esqueci minha senha</button>
+    <button class="link" type="button" id="authSwitch">Não tem conta? Criar conta</button>
+    <div class="or">ou</div>
+    <button class="btn ghost" type="button" id="authGoogle">Entrar com Google</button>
+  </form>
+</div>
 <nav class="tabbar" aria-label="Navegação">
   <button id="tabResumo" aria-current="true"><svg viewBox="0 0 24 24"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></svg>Resumo</button>
   <button id="tabNovo" class="fab" aria-label="Novo lançamento"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -245,7 +298,7 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
 </nav>
 <div id="toast" class="toast" hidden><span id="toastMsg"></span><button id="toastBtn">Desfazer</button></div>
 
-<script>
+<script type="module">
 {
 const $=s=>document.querySelector(s);
 const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
@@ -262,21 +315,123 @@ const stLabel=(r,s)=>s==='pago'?(r.tipo==='receita'?'Recebido':'Pago'):s==='atra
 const newId=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fmtDia=v=>v.slice(8)+'/'+v.slice(5,7);
 
-const S={ym:TODAY.slice(0,7),tipo:'despesa',fTipo:'todos',fSt:'todos',q:'',edit:null,loaded:false,mode:null};
+const S={ym:TODAY.slice(0,7),cTipo:'despesa',tipo:'despesa',fTipo:'todos',fSt:'todos',q:'',edit:null,loaded:false,mode:null};
 let rows=new Map(),lastDel=null,toastT=null;
 
 /* ---------- storage ---------- */
+// Sem Firebase configurado: dados só neste aparelho (localStorage).
+// Com Firebase: login obrigatório e dados em users/{uid}/lancamentos na nuvem.
+let cloud=null; // {fs, db, uid}
 function loadLocal(){try{const o=JSON.parse(localStorage.getItem('fin-lanc')||'{}');rows=new Map(Object.entries(o))}catch(e){rows=new Map()}}
+function readLocal(){try{return Object.entries(JSON.parse(localStorage.getItem('fin-lanc')||'{}'))}catch(e){return []}}
 function saveLocal(){try{localStorage.setItem('fin-lanc',JSON.stringify(Object.fromEntries(rows)))}catch(e){}}
-async function put(id,data){rows.set(id,data);saveLocal();render()}
-async function del(id){rows.delete(id);saveLocal();render()}
-function note(t){$('#note').textContent=t}
-async function boot(){
-  loadLocal();S.loaded=true;S.mode='local';render();
-  let persisted=false;
-  try{persisted=navigator.storage&&navigator.storage.persist?await navigator.storage.persist():false}catch(e){}
-  note('Seus dados ficam salvos neste aparelho'+(persisted?' (armazenamento protegido)':'')+'. Faça um backup de vez em quando.');
+const ref=id=>cloud.fs.doc(cloud.db,'users',cloud.uid,'lancamentos',id);
+const fail=e=>{console.error(e);toastMsg('Não foi possível salvar na nuvem. Tente de novo.')};
+async function put(id,data){
+  if(cloud){cloud.fs.setDoc(ref(id),data).catch(fail);return}
+  rows.set(id,data);saveLocal();render();
 }
+async function del(id){
+  if(cloud){cloud.fs.deleteDoc(ref(id)).catch(fail);return}
+  rows.delete(id);saveLocal();render();
+}
+async function putMany(entries){
+  if(cloud){
+    for(let i=0;i<entries.length;i+=400){const b=cloud.fs.writeBatch(cloud.db);entries.slice(i,i+400).forEach(([id,d])=>b.set(ref(id),d));b.commit().catch(fail)}
+    return;
+  }
+  for(const[id,d]of entries)rows.set(id,d);saveLocal();render();
+}
+function note(t){$('#note').textContent=t}
+
+async function boot(){
+  let cfg=null;
+  try{cfg=(await import('./firebase-config.js')).firebaseConfig}catch(e){}
+  if(!cfg||!cfg.apiKey){
+    loadLocal();S.loaded=true;S.mode='local';render();
+    let persisted=false;
+    try{persisted=navigator.storage&&navigator.storage.persist?await navigator.storage.persist():false}catch(e){}
+    note('Seus dados ficam salvos neste aparelho'+(persisted?' (armazenamento protegido)':'')+'. Faça um backup de vez em quando.');
+    return;
+  }
+  S.mode='cloud';render();note('Conectando…');
+  let app,authM,fs;
+  try{
+    const V='https://www.gstatic.com/firebasejs/10.14.1/';
+    [app,authM,fs]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]);
+  }catch(e){showAuth();authMsg('Sem conexão para carregar o login. Verifique a internet e abra o app de novo.','err');return}
+  const fapp=app.initializeApp(cfg);
+  const auth=authM.getAuth(fapp);auth.languageCode='pt';
+  let db;
+  try{db=fs.initializeFirestore(fapp,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}
+  catch(e){db=fs.getFirestore(fapp)}
+  if(cfg.emulator){authM.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});fs.connectFirestoreEmulator(db,'127.0.0.1',8080)} // só para testes locais
+  setupAuth(auth,authM);
+  let unsub=null;
+  authM.onAuthStateChanged(auth,u=>{
+    if(unsub){unsub();unsub=null}
+    cloud=null;rows=new Map();S.loaded=false;
+    if(!u){$('#sair').hidden=true;showAuth();render();note('');return}
+    hideAuth();
+    cloud={fs,db,uid:u.uid};
+    $('#sair').hidden=false;
+    $('#sair').onclick=()=>authM.signOut(auth);
+    note('Conectado como '+(u.email||'usuário')+'. Seus dados sincronizam entre aparelhos.');
+    render();
+    const timer=setTimeout(()=>{if(!S.loaded)note('Sem resposta do servidor. Os dados aparecem quando a conexão voltar.')},10000);
+    unsub=fs.onSnapshot(fs.collection(db,'users',u.uid,'lancamentos'),{includeMetadataChanges:false},snap=>{
+      clearTimeout(timer);
+      rows=new Map(snap.docs.map(d=>[d.id,d.data()]));S.loaded=true;render();offerMigration();
+    },err=>{clearTimeout(timer);console.error(err);S.loaded=true;render();note('Erro ao ler seus dados ('+err.code+'). Saia e entre de novo.')});
+  });
+}
+
+/* dados que estavam só no aparelho -> conta */
+function offerMigration(){
+  const el=$('#migr');const local=readLocal();
+  if(!cloud||!local.length){el.innerHTML='';return}
+  el.innerHTML=`<div class="migr">Encontrei <b>${local.length}</b> lançamentos salvos só neste aparelho, de antes do login. Quer enviar para sua conta?<div class="acts"><button class="btn" id="mUp">Enviar para minha conta</button><button class="btn ghost" id="mNo">Descartar</button></div></div>`;
+  $('#mUp').onclick=async()=>{const l=readLocal().filter(([id])=>!rows.has(id));await putMany(l);try{localStorage.removeItem('fin-lanc')}catch(e){}el.innerHTML='';toastMsg(l.length+' lançamentos enviados.')};
+  $('#mNo').onclick=()=>{el.innerHTML=`<div class="migr">Apagar de vez os ${local.length} lançamentos deste aparelho? Eles não estão na sua conta.<div class="acts"><button class="btn" id="mNo2">Apagar</button><button class="btn ghost" id="mBack">Voltar</button></div></div>`;
+    $('#mNo2').onclick=()=>{try{localStorage.removeItem('fin-lanc')}catch(e){}el.innerHTML=''};$('#mBack').onclick=offerMigration};
+}
+
+/* ---------- login ---------- */
+let authMode='login';
+function showAuth(){$('#auth').hidden=false}
+function hideAuth(){$('#auth').hidden=true;authMsg('')}
+function authMsg(t,k){const m=$('#authMsg');m.textContent=t;m.className='msg'+(k?' '+k:'')}
+const ERR={'auth/invalid-email':'E-mail inválido.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.','auth/missing-password':'Digite a senha.','auth/email-already-in-use':'Já existe uma conta com esse e-mail. Use "Entrar".','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/too-many-requests':'Muitas tentativas. Espere alguns minutos.','auth/network-request-failed':'Sem conexão com a internet.','auth/popup-blocked':'O navegador bloqueou a janela do Google. Use e-mail e senha.','auth/operation-not-supported-in-this-environment':'Login com Google não funciona aqui. Use e-mail e senha.','auth/unauthorized-domain':'Este endereço não está autorizado no Firebase (Authentication > Settings > Authorized domains).','auth/operation-not-allowed':'Esse tipo de login não está ativado no Firebase.'};
+const errMsg=e=>ERR[e.code]||('Não deu certo ('+(e.code||e.message)+').');
+function setAuthMode(m){authMode=m;
+  $('#authTitle').textContent=m==='login'?'Entrar':m==='signup'?'Criar conta':'Recuperar senha';
+  $('#authSub').textContent=m==='reset'?'Enviaremos um link para você criar uma nova senha.':m==='signup'?'Crie sua conta para salvar seus lançamentos na nuvem.':'Entre para ver seus lançamentos em qualquer aparelho.';
+  $('#authGo').textContent=m==='login'?'Entrar':m==='signup'?'Criar conta':'Enviar link';
+  $('#a-pass-l').hidden=m==='reset';$('#a-pass').required=m!=='reset';
+  $('#a-pass').autocomplete=m==='signup'?'new-password':'current-password';
+  $('#authSwitch').textContent=m==='login'?'Não tem conta? Criar conta':'Já tenho conta. Entrar';
+  $('#authForgot').hidden=m!=='login';authMsg('');
+}
+function setupAuth(auth,A){
+  $('#authSwitch').onclick=()=>setAuthMode(authMode==='login'?'signup':'login');
+  $('#authForgot').onclick=()=>setAuthMode('reset');
+  $('#authForm').onsubmit=async e=>{
+    e.preventDefault();const em=$('#a-email').value.trim(),pw=$('#a-pass').value;const go=$('#authGo');go.disabled=true;authMsg('Aguarde…');
+    try{
+      if(authMode==='login')await A.signInWithEmailAndPassword(auth,em,pw);
+      else if(authMode==='signup')await A.createUserWithEmailAndPassword(auth,em,pw);
+      else{await A.sendPasswordResetEmail(auth,em);setAuthMode('login');authMsg('Link enviado para '+em+'. Veja sua caixa de entrada e o spam.','ok')}
+    }catch(err){authMsg(errMsg(err),'err')}
+    go.disabled=false;
+  };
+  $('#authGoogle').onclick=async()=>{
+    authMsg('');
+    try{await A.signInWithPopup(auth,new A.GoogleAuthProvider())}
+    catch(err){if(err.code!=='auth/popup-closed-by-user'&&err.code!=='auth/cancelled-popup-request')authMsg(errMsg(err),'err')}
+  };
+}
+setAuthMode('login');
+
 /* ---------- backup ---------- */
 $('#exp').onclick=()=>{
   const blob=new Blob([JSON.stringify({app:'financas',versao:1,exportado:new Date().toISOString(),lancamentos:Object.fromEntries(rows)},null,1)],{type:'application/json'});
@@ -284,10 +439,10 @@ $('#exp').onclick=()=>{
 };
 $('#imp').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{const o=JSON.parse(await f.text());const l=o.lancamentos||o;let n=0;
-    for(const[id,r]of Object.entries(l)){if(r&&r.venc&&r.desc&&(r.tipo==='receita'||r.tipo==='despesa')){rows.set(String(id),{tipo:r.tipo,desc:String(r.desc),cat:String(r.cat||''),valor:+r.valor||0,venc:String(r.venc).slice(0,10),pago:!!r.pago,pagoEm:r.pagoEm||null,criado:+r.criado||Date.now()});n++}}
-    lastDel=null;saveLocal();render();toast(n+' lançamentos importados.');
-  }catch(err){toast('Arquivo de backup inválido.')}
+  try{const o=JSON.parse(await f.text());const l=o.lancamentos||o;const out=[];
+    for(const[id,r]of Object.entries(l)){if(r&&r.venc&&r.desc&&(r.tipo==='receita'||r.tipo==='despesa'))out.push([String(id).replace(/[^\w.-]/g,'_').slice(0,60)||newId(),{tipo:r.tipo,desc:String(r.desc).slice(0,80),cat:String(r.cat||'').slice(0,30),valor:+r.valor||0,venc:String(r.venc).slice(0,10),pago:!!r.pago,pagoEm:r.pagoEm||null,criado:+r.criado||Date.now()}])}
+    await putMany(out);toastMsg(out.length+' lançamentos importados.');
+  }catch(err){toastMsg('Arquivo de backup inválido.')}
   e.target.value='';
 };
 /* ---------- install ---------- */
@@ -315,8 +470,7 @@ async function seed(){
       out.push([newId()+i,{tipo,desc,cat,valor,venc,pago,pagoEm:pago?venc:null,criado:Date.now()}]);
     });
   }
-  for(const [id,d] of out)rows.set(id,d);
-  saveLocal();render();
+  await putMany(out);
 }
 
 /* ---------- render ---------- */
@@ -344,7 +498,6 @@ function render(){
     <div class="bar"><i style="width:${w(p)}%;background:var(--ok)"></i><i style="width:${w(a)}%;background:var(--wait)"></i><i style="width:${w(o)}%;background:var(--pink)"></i></div></div>`;
   };
   $('#split').innerHTML=bar('receita',rec)+bar('despesa',des);
-  $('#chartTitle').textContent=mr.length?('Fecha o mês com '+brl0.format(rec-des)+(rec-des<0?' no vermelho':' de sobra')):'Saldo previsto do mês';
   draw();
   // overdue banner
   const prevOver=allOver.filter(r=>!r.venc.startsWith(S.ym));
@@ -375,43 +528,29 @@ function table(){
   }</tbody><tfoot><tr><td colspan="2">${list.length} ${list.length===1?'lançamento':'lançamentos'}</td><td class="num">${esc(brl.format(tot))}</td><td colspan="2"></td></tr></tfoot></table></div>`;
 }
 
-/* ---------- chart ---------- */
+/* ---------- chart: total do mês por categoria ---------- */
 const fig=$('#fig');
 function draw(){
-  const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
-  const [y,m]=S.ym.split('-').map(Number),N=dim(y,m);
-  const mr=monthRows().map(([,r])=>r);
-  if(!mr.length){fig.innerHTML=`<svg><text x="${W/2}" y="${H/2}" text-anchor="middle">Sem lançamentos neste mês</text></svg>`;return}
-  const M={l:62,r:Math.min(96,W*.2),t:18,b:50};
-  const proj=[0],real=[0];
-  const lastReal=S.ym<TODAY.slice(0,7)?N:S.ym>TODAY.slice(0,7)?0:+TODAY.slice(8);
-  for(let d=1;d<=N;d++){
-    const day=mr.filter(r=>+r.venc.slice(8)===d);
-    const v=day.reduce((a,r)=>a+(r.tipo==='receita'?1:-1)*(+r.valor||0),0);
-    const vp=day.filter(r=>r.pago).reduce((a,r)=>a+(r.tipo==='receita'?1:-1)*(+r.valor||0),0);
-    proj.push(proj[d-1]+v);real.push(real[d-1]+vp);
-  }
-  let lo=Math.min(0,...proj,...real),hi=Math.max(0,...proj,...real);
-  const span=hi-lo||1,raw=span/4,mag=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].map(k=>k*mag).find(s=>s>=raw);
-  lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
-  const X=d=>M.l+(d-1)/(N-1)*(W-M.l-M.r),Y=v=>M.t+(hi-v)/(hi-lo)*(H-M.t-M.b);
-  let g='';
-  for(let v=lo;v<=hi+1e-6;v+=step)g+=`<line x1="${M.l}" x2="${W-M.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ffffff${v===0?'66':'1c'}"/><text x="${M.l-8}" y="${Y(v)+4}" text-anchor="end">${v===0?'0':(v/1000).toLocaleString('pt-BR')+' mil'}</text>`;
-  const step_=(arr,n)=>{let p=`M${X(1)},${Y(0)}`;for(let d=1;d<=n;d++){p+=` V${Y(arr[d])}`;if(d<n)p+=` H${X(d+1)}`}return p};
-  const pp=step_(proj,N);
-  g+=`<path d="${pp} H${W-M.r} V${Y(0)} Z" fill="var(--sky)" fill-opacity=".22"/><path d="${pp} H${W-M.r}" fill="none" stroke="var(--sky)" stroke-width="2.5"/>`;
-  if(lastReal>0)g+=`<path d="${step_(real,lastReal)}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="${lastReal===N?'0':'0'}"/>`;
-  if(lastReal>0&&lastReal<=N&&S.ym===TODAY.slice(0,7))g+=`<line x1="${X(lastReal)}" x2="${X(lastReal)}" y1="${M.t}" y2="${H-M.b}" stroke="#fff" stroke-opacity=".5" stroke-dasharray="3 4"/><text x="${X(lastReal)+6}" y="${M.t+12}">hoje</text>`;
-  const fin=proj[N];
-  g+=`<text x="${W-M.r+8}" y="${Y(fin)+5}" style="fill:${fin<0?'var(--pink)':'#fff'};font-weight:600">${esc(brl0.format(fin))}</text>`;
-  const col_={pago:'var(--ok)',aberto:'var(--wait)',atrasado:'var(--pink)'};const cnt={};
-  mr.slice().sort((a,b)=>a.tipo.localeCompare(b.tipo)).forEach(r=>{const d=+r.venc.slice(8);const k=cnt[d]=(cnt[d]||0)+1;if(k>4)return;
-    g+=`<rect x="${X(d)-4}" y="${H-M.b+6+(k-1)*7}" width="8" height="5" rx="1.5" fill="${col_[status(r)]}"><title>${esc(r.desc)}: ${esc(brl.format(+r.valor||0))}</title></rect>`});
-  const ticks=W<520?[1,10,20,N]:[1,5,10,15,20,25,N];
-  [...new Set(ticks)].forEach(d=>g+=`<text x="${X(d)}" y="${H-6}" text-anchor="middle">${d}</text>`);
-  fig.innerHTML=`<svg role="img" aria-label="Saldo previsto do mês">${g}</svg>`;
+  const tipo=S.cTipo,mr=monthRows().map(([,r])=>r).filter(r=>r.tipo===tipo);
+  const by=new Map();
+  mr.forEach(r=>{const k=(r.cat||'').trim()||'Sem categoria';const o=by.get(k)||{pago:0,aberto:0,atrasado:0,t:0};const v=+r.valor||0;o[status(r)]+=v;o.t+=v;by.set(k,o)});
+  const list=[...by].sort((a,b)=>b[1].t-a[1].t);
+  const tot=list.reduce((a,[,o])=>a+o.t,0);
+  if(!list.length){
+    $('#chartTitle').textContent='Por categoria';
+    fig.innerHTML=`<div class="cempty">Sem ${tipo==='receita'?'receitas':'despesas'} neste mês</div>`;return}
+  const [c0,o0]=list[0];
+  $('#chartTitle').textContent=list.length===1?`Tudo em ${c0}: ${brl0.format(o0.t)}`:`${c0} é ${tipo==='receita'?'a maior receita':'o maior gasto'}: ${brl0.format(o0.t)}, ${Math.round(o0.t/tot*100)}% do total`;
+  const max=o0.t;
+  fig.innerHTML=`<div class="cats" role="list">${list.map(([c,o])=>{
+    const h=Math.max(1.5,o.t/max*100),seg=k=>o.t?(o[k]/o.t*100).toFixed(2):0;
+    return `<button class="cat" role="listitem" data-cat="${esc(c)}" title="${esc(c)}: ${esc(brl.format(o.t))}">
+      <span class="col"><span class="b" style="height:${h.toFixed(2)}%"><span class="val">${esc(brl0.format(o.t))}</span><span class="stk"><i style="height:${seg('pago')}%;background:var(--ok)"></i><i style="height:${seg('aberto')}%;background:var(--wait)"></i><i style="height:${seg('atrasado')}%;background:var(--pink)"></i></span></span></span>
+      <span class="nm">${esc(c)}</span><span class="pc">${Math.round(o.t/tot*100)}%</span></button>`}).join('')}</div>`;
 }
-const ro=new ResizeObserver(draw);ro.observe(fig);
+fig.addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;const c=b.dataset.cat;
+  S.q=c==='Sem categoria'?'':c;$('#busca').value=S.q;S.fTipo=S.cTipo;syncSeg();table();$('.list').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#cTipo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.cTipo=b.dataset.v;$('#cTipo').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
 
 /* ---------- form ---------- */
 const form=$('#form');
@@ -444,6 +583,7 @@ $('#tabela').addEventListener('click',async e=>{
     openForm(false);if(!isMob())$('#formwrap').scrollIntoView({behavior:'smooth',block:'start'})}
   if(t.dataset.del){const id=t.dataset.del,r=rows.get(id);if(!r)return;lastDel=[id,r];await del(id);if(S.edit===id)resetForm();toast('“'+r.desc+'” excluído.')}
 });
+function toastMsg(msg){lastDel=null;toast(msg)}
 function toast(msg){$('#toastMsg').textContent=msg;$('#toastBtn').hidden=!lastDel;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').hidden=true,6000)}
 $('#toastBtn').onclick=async()=>{$('#toast').hidden=true;if(lastDel){const[id,r]=lastDel;lastDel=null;await put(id,r)}};
 
