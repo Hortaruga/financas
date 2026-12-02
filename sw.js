@@ -1,5 +1,5 @@
 // Cache do app para funcionar offline. Ao mudar arquivos, aumente a versão.
-const CACHE = 'financas-v6';
+const CACHE = 'financas-v7';
 const ARQUIVOS = ['./', './index.html', './firebase-config.js', './voz.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 // Bibliotecas e fontes externas que podem ficar em cache (nunca as chamadas de dados do Firebase).
 const EXTERNOS = ['https://www.gstatic.com/firebasejs/', 'https://fonts.googleapis.com/', 'https://fonts.gstatic.com/'];

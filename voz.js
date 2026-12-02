@@ -26,7 +26,7 @@ const CATS = [
   ['Educação', 'escola curso faculdade livro livros mensalidade material apostila ingles'],
   ['Cartão', 'cartao fatura nubank credito'],
   ['Lazer', 'cinema netflix spotify streaming bar show viagem passeio jogo festa disney prime hbo'],
-  ['Compras', 'roupa roupas sapato tenis shopping presente loja amazon shopee mercadolivre'],
+  ['Compras', 'roupa roupas sapato tenis shopping presente loja amazon shopee mercadolivre notebook computador geladeira fogao tv televisao maquina sofa cama colchao eletro iphone'],
   ['Pets', 'pet racao veterinario petshop'],
   ['Trabalho', 'salario pagamento holerite'],
   ['Extra', 'freela freelance bico extra venda vendi comissao bonus']
@@ -71,6 +71,17 @@ export function interpretar(frase, { hoje = new Date(), baseYm = null, categoria
   });
   // "2000 e 300" (misto de dígitos e extenso) -> 2300
   t = t.replace(/\b(\d+000) e (\d{1,3})\b/g, (_, a, b) => String(+a + +b));
+
+  // parcelas: "em 10x", "10 vezes de 300", "parcelado em 12", "12 parcelas"
+  const VALP = '(\\d{1,3}(?:\\.\\d{3})+(?:,\\d{1,2})?|\\d+(?:[,.]\\d{1,2})?)';
+  let mp = t.match(new RegExp('\\b(?:parcelad[oa] )?(?:em )?(\\d{1,2}) ?(?:x|vezes|parcelas)(?: sem juros| com juros)?(?: de (?:r\\$ ?)?' + VALP + '(?: reais)?)?\\b'))
+    || t.match(/\bparcelad[oa] em (\d{1,2})\b()/);
+  if (mp && +mp[1] >= 2 && +mp[1] <= 60) {
+    out.parcelas = +mp[1];
+    if (mp[2]) { out.valor = numeroBR(mp[2]); out.valorDaParcela = true; }
+    t = t.replace(mp[0], ' ');
+  }
+  tira(/\b(parcelado|parcelada|sem juros|com juros|no cartao de credito|no credito)\b/g);
 
   // tipo e pago
   if (RECEITA.test(t)) out.tipo = 'receita';
@@ -118,7 +129,7 @@ export function interpretar(frase, { hoje = new Date(), baseYm = null, categoria
     new RegExp('\\b(?:valor|de|por|custou|deu|foi)\\s+(?:de\\s+)?' + VAL + '\\b'),
     new RegExp('\\b' + VAL + '\\b')
   ];
-  for (const re of tentativas) {
+  for (const re of out.valor ? [] : tentativas) {
     if ((m = t.match(re))) {
       out.valor = Math.round((numeroBR(m[1]) + (m[2] ? +m[2] / 100 : 0)) * 100) / 100;
       // mantém a palavra "de" quando ela faz parte da descrição ("conta de 210")
@@ -150,6 +161,7 @@ export function interpretar(frase, { hoje = new Date(), baseYm = null, categoria
     }
   }
   if (out.tipo === 'receita' && out.cat === 'Contas') out.cat = '';
+  if (out.parcelas && out.cat === 'Contas') out.cat = categorias.find(c => sem(c) === 'compras') || 'Compras';
 
   // ----- descrição: o que sobrou, sem verbos e preposições soltas -----
   tira(/\b(paguei|pagar|pago|paga|ja|quitei|quitado|gastei|gasto|comprei|compra de|recebi|recebido|receber|ganhei|lancar|lanca|lance|adicionar|adiciona|anota|anotar|registrar|registra|coloca|colocar|uma|um)\b/g);
