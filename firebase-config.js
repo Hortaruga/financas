@@ -1,15 +1,12 @@
 // Configuração do Firebase (login e sincronização entre aparelhos).
-// Enquanto estiver null, o app funciona sem login e salva os dados só no aparelho.
 // Esses valores NÃO são senha: o Firebase foi feito para eles ficarem no site.
-// Quem protege os dados são as regras em firestore.rules.
-export const firebaseConfig = null;
-/* Exemplo, depois de configurado:
+// Quem protege os dados são as regras em firestore.rules (publicadas no console do Firebase).
+// Para voltar a usar sem login (dados só no aparelho), troque por: export const firebaseConfig = null;
 export const firebaseConfig = {
-  apiKey: "AIza...",
-  authDomain: "seu-projeto.firebaseapp.com",
-  projectId: "seu-projeto",
-  storageBucket: "seu-projeto.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abc123"
+  apiKey: "AIzaSyB7hbSZLysyeBwW9j9EFydf3QqM57eDQw8",
+  authDomain: "app-financas-88d26.firebaseapp.com",
+  projectId: "app-financas-88d26",
+  storageBucket: "app-financas-88d26.firebasestorage.app",
+  messagingSenderId: "303394919992",
+  appId: "1:303394919992:web:3ef7f9e348522eb0e938cd"
 };
-*/
