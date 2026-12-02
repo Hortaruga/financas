@@ -115,6 +115,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--sky);outli
 .btn{font:inherit;font-size:15px;font-weight:600;border-radius:10px;padding:10px 16px;cursor:pointer;border:1px solid var(--sea);background:var(--sea);color:#fff;min-height:44px}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn:hover{filter:brightness(1.15)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
 :root[data-theme=dark] .btn:not(.ghost){background:var(--sky);color:var(--sea);border-color:var(--sky)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn:not(.ghost){background:var(--sky);color:var(--sea);border-color:var(--sky)}}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
@@ -190,6 +191,36 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabbar .fab{background:var(--sky);color:var(--sea)}}
 @media(prefers-reduced-motion:reduce){.formwrap,.formwrap.open{transition:none}}
 @media(prefers-reduced-motion:no-preference){.chip,.btn{transition:filter .15s,background .15s}}
+.voz{display:flex;gap:8px;align-items:stretch}
+.voz input{flex:1}
+.micb{flex:0 0 48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.micb svg,.tabbar .mic svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.micb svg{width:22px;height:22px}
+.micb.on{background:var(--pink);border-color:var(--pink);color:#fff}
+@media(prefers-reduced-motion:no-preference){.micb.on{animation:pulse 1.2s ease-in-out infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--pink) 25%,transparent)}}
+.vozinfo{font-size:14px;color:var(--mute);margin-top:-4px}
+.vozinfo:empty{display:none}
+.vozinfo b{color:var(--ink);font-weight:600}
+.soon{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--wait) 18%,transparent);border:1px solid color-mix(in srgb,var(--wait) 65%,transparent);font-size:15px}
+.dlg{position:fixed;inset:0;z-index:9;background:#0009;display:grid;place-items:center;padding:16px}
+.dlg .card{background:var(--bg);color:var(--ink);border-radius:18px;width:100%;max-width:460px;max-height:90svh;overflow:auto;padding:20px;display:grid;gap:14px}
+.dlg h2{margin:0;font-size:22px;letter-spacing:-.01em}
+.dlg .h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dlg .x{width:44px;height:44px;border-radius:50%;border:0;background:var(--panel);color:var(--ink);font-size:22px;cursor:pointer;flex:0 0 auto}
+.dlg .lab{font-size:14px;color:var(--mute);margin-bottom:6px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+.pill[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+:root[data-theme=dark] .pill[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:var(--sea)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pill[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:var(--sea)}}
+.dlg .st{padding:10px 12px;border-radius:10px;background:var(--panel);font-size:15px}
+.dlg .st.ok{background:color-mix(in srgb,var(--ok) 20%,transparent)}
+.dlg .st.err{background:color-mix(in srgb,var(--pink) 16%,transparent)}
+.dlg ul{margin:0;padding-left:18px;font-size:15px}
+.dlg small{color:var(--mute);font-size:13px}
+@media(max-width:700px){.dlg{place-items:end stretch;padding:0}.dlg .card{max-width:none;border-radius:22px 22px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.tabbar button{min-width:0;flex:1}.tabbar .fab{flex:0 0 60px}}
 </style>
 </head>
 <body>
@@ -226,7 +257,7 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
       </div>
     </div>
     <div class="note" id="note">Carregando…</div>
-    <div class="bk"><button id="exp">Exportar backup</button><label>Importar backup<input type="file" id="imp" accept="application/json,.json"></label><button id="inst" hidden>Instalar app</button><button id="sair" hidden>Sair</button></div>
+    <div class="bk"><button id="exp">Exportar backup</button><label>Importar backup<input type="file" id="imp" accept="application/json,.json"></label><button id="inst" hidden>Instalar app</button><button id="lembBtn">Lembretes</button><button id="sair" hidden>Sair</button></div>
   </div>
 </header>
 
@@ -241,6 +272,11 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
             <button type="button" data-tipo="despesa" aria-pressed="true">Despesa</button>
             <button type="button" data-tipo="receita" aria-pressed="false">Receita</button>
           </div>
+          <div class="voz">
+            <input id="f-fala" enterkeyhint="done" autocomplete="off" placeholder="Fale ou digite: luz 210 dia 15" aria-label="Lançamento por voz ou texto">
+            <button type="button" class="micb" id="mic" aria-label="Falar o lançamento"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          </div>
+          <div class="vozinfo" id="vozInfo" role="status"></div>
           <label>Descrição<input id="f-desc" required maxlength="80" placeholder="Ex.: Aluguel"></label>
           <div class="row2">
             <label>Valor (R$)<input id="f-valor" required inputmode="decimal" placeholder="0,00"></label>
@@ -293,12 +329,19 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
 </div>
 <nav class="tabbar" aria-label="Navegação">
   <button id="tabResumo" aria-current="true"><svg viewBox="0 0 24 24"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></svg>Resumo</button>
+  <button id="tabLista" aria-current="false"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Lista</button>
   <button id="tabNovo" class="fab" aria-label="Novo lançamento"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button id="tabLista" aria-current="false"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Lançamentos</button>
+  <button id="tabFala" class="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Falar</button>
+  <button id="tabLemb"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>Lembretes</button>
 </nav>
+<div class="dlg" id="lemb" hidden><div class="card" role="dialog" aria-labelledby="lembT">
+  <div class="h"><h2 id="lembT">Lembretes de vencimento</h2><button class="x" id="lembX" aria-label="Fechar">×</button></div>
+  <div id="lembBody"></div>
+</div></div>
 <div id="toast" class="toast" hidden><span id="toastMsg"></span><button id="toastBtn">Desfazer</button></div>
 
 <script type="module">
+import {interpretar} from './voz.js';
 {
 const $=s=>document.querySelector(s);
 const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
@@ -314,6 +357,8 @@ const status=r=>r.pago?'pago':(r.venc<TODAY?'atrasado':'aberto');
 const stLabel=(r,s)=>s==='pago'?(r.tipo==='receita'?'Recebido':'Pago'):s==='atrasado'?'Atrasado':'Em aberto';
 const newId=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fmtDia=v=>v.slice(8)+'/'+v.slice(5,7);
+const diasAte=v=>Math.round((Date.UTC(+v.slice(0,4),+v.slice(5,7)-1,+v.slice(8,10))-Date.UTC(+TODAY.slice(0,4),+TODAY.slice(5,7)-1,+TODAY.slice(8,10)))/864e5);
+const quando=v=>{const d=diasAte(v);return d===0?'hoje':d===1?'amanhã':d<0?(d===-1?'venceu ontem':'venceu há '+(-d)+' dias'):'em '+d+' dias'};
 
 const S={ym:TODAY.slice(0,7),cTipo:'despesa',tipo:'despesa',fTipo:'todos',fSt:'todos',q:'',edit:null,loaded:false,mode:null};
 let rows=new Map(),lastDel=null,toastT=null;
@@ -322,6 +367,7 @@ let rows=new Map(),lastDel=null,toastT=null;
 // Sem Firebase configurado: dados só neste aparelho (localStorage).
 // Com Firebase: login obrigatório e dados em users/{uid}/lancamentos na nuvem.
 let cloud=null; // {fs, db, uid}
+let FB=null,LC=null; // handles do Firebase e config dos lembretes
 function loadLocal(){try{const o=JSON.parse(localStorage.getItem('fin-lanc')||'{}');rows=new Map(Object.entries(o))}catch(e){rows=new Map()}}
 function readLocal(){try{return Object.entries(JSON.parse(localStorage.getItem('fin-lanc')||'{}'))}catch(e){return []}}
 function saveLocal(){try{localStorage.setItem('fin-lanc',JSON.stringify(Object.fromEntries(rows)))}catch(e){}}
@@ -355,9 +401,8 @@ async function boot(){
     return;
   }
   S.mode='cloud';render();note('Conectando…');
-  let app,authM,fs;
+  let app,authM,fs;const V='https://www.gstatic.com/firebasejs/10.14.1/';
   try{
-    const V='https://www.gstatic.com/firebasejs/10.14.1/';
     [app,authM,fs]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]);
   }catch(e){showAuth();authMsg('Sem conexão para carregar o login. Verifique a internet e abra o app de novo.','err');return}
   const fapp=app.initializeApp(cfg);
@@ -367,10 +412,12 @@ async function boot(){
   catch(e){db=fs.getFirestore(fapp)}
   if(cfg.emulator){authM.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});fs.connectFirestoreEmulator(db,'127.0.0.1',8080)} // só para testes locais
   setupAuth(auth,authM);
-  let unsub=null;
+  FB={V,cfg,fapp,fs,db};
+  let unsub=null,unsubL=null;
   authM.onAuthStateChanged(auth,u=>{
     if(unsub){unsub();unsub=null}
-    cloud=null;rows=new Map();S.loaded=false;
+    if(unsubL){unsubL();unsubL=null}
+    cloud=null;rows=new Map();S.loaded=false;LC=null;
     if(!u){$('#sair').hidden=true;showAuth();render();note('');return}
     hideAuth();
     cloud={fs,db,uid:u.uid};
@@ -383,6 +430,7 @@ async function boot(){
       clearTimeout(timer);
       rows=new Map(snap.docs.map(d=>[d.id,d.data()]));S.loaded=true;render();offerMigration();
     },err=>{clearTimeout(timer);console.error(err);S.loaded=true;render();note('Erro ao ler seus dados ('+err.code+'). Saia e entre de novo.')});
+    unsubL=fs.onSnapshot(fs.doc(db,'lembretes',u.uid),d=>{LC=d.exists()?d.data():null;render();if(!$('#lemb').hidden)renderLemb()},err=>console.warn('lembretes',err.code));
   });
 }
 
@@ -501,7 +549,9 @@ function render(){
   draw();
   // overdue banner
   const prevOver=allOver.filter(r=>!r.venc.startsWith(S.ym));
-  $('#overdue').innerHTML=prevOver.length?`<p class="over">${prevOver.length} ${prevOver.length===1?'lançamento':'lançamentos'} em atraso de outros meses (${esc(brl.format(prevOver.reduce((a,r)=>a+(+r.valor||0)*(r.tipo==='despesa'?1:0),0)))} a pagar${overRec.length?', '+overRec.length+' a receber':''}). <button id="goOver">Ver mais antigo</button></p>`:'';
+  const janela=Math.max(3,...((LC&&LC.dias)||[]));
+  const breve=[...rows.values()].filter(r=>!r.pago&&r.tipo==='despesa'&&r.venc>=TODAY&&diasAte(r.venc)<=janela).sort((a,b)=>a.venc.localeCompare(b.venc));
+  $('#overdue').innerHTML=(breve.length?`<p class="soon"><b>${breve.length===1?'1 conta vence':breve.length+' contas vencem'} em até ${janela} dias:</b> ${breve.slice(0,4).map(r=>esc(r.desc)+' ('+quando(r.venc)+', '+esc(brl0.format(+r.valor||0))+')').join('; ')}${breve.length>4?'…':''}</p>`:'')+(prevOver.length?`<p class="over">${prevOver.length} ${prevOver.length===1?'lançamento':'lançamentos'} em atraso de outros meses (${esc(brl.format(prevOver.reduce((a,r)=>a+(+r.valor||0)*(r.tipo==='despesa'?1:0),0)))} a pagar${overRec.length?', '+overRec.length+' a receber':''}). <button id="goOver">Ver mais antigo</button></p>`:'');
   const go=$('#goOver');if(go)go.onclick=()=>{const o=prevOver.map(r=>r.venc).sort()[0];S.ym=o.slice(0,7);S.fSt='atrasado';syncSeg();render()};
   table();
   const cats=[...new Set([...rows.values()].map(r=>r.cat).filter(Boolean))].sort();
@@ -608,6 +658,120 @@ $('#tabResumo').onclick=()=>{setTab('r');window.scrollTo({top:0,behavior:'smooth
 $('#tabLista').onclick=()=>{setTab('l');$('.list').scrollIntoView({behavior:'smooth',block:'start'})};
 const io=new IntersectionObserver(es=>es.forEach(e=>setTab(e.isIntersecting?'r':'l')),{threshold:.15});io.observe($('.band'));
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight')$('#next').click()});
+
+/* ---------- lançamento por voz ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,ouvindo=false;
+if(!SR){$('#mic').hidden=true;$('#tabFala').hidden=true;$('#f-fala').placeholder='Digite ou use o microfone do teclado: luz 210 dia 15'}
+function aplicarFala(){
+  const txt=$('#f-fala').value.trim();if(!txt)return;
+  const cats=[...new Set([...rows.values()].map(r=>r.cat).filter(Boolean))];
+  const r=interpretar(txt,{baseYm:S.ym!==TODAY.slice(0,7)?S.ym:null,categorias:cats});
+  setTipo(r.tipo);
+  if(r.desc)$('#f-desc').value=r.desc;
+  if(r.valor)$('#f-valor').value=r.valor.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),$('#f-valor').setCustomValidity('');
+  if(r.venc)$('#f-venc').value=r.venc;
+  if(r.cat)$('#f-cat').value=r.cat;
+  $('#f-pago').checked=r.pago;
+  const el=$('#vozInfo');el.textContent='';
+  const b=document.createElement('b');b.textContent='Entendi: ';el.append(b);
+  const partes=[r.tipo==='receita'?'receita':'despesa',r.desc||'(sem descrição)',r.cat||'sem categoria',r.valor?brl.format(r.valor):'(sem valor)',r.venc?fmtDia(r.venc):'data de hoje'];
+  if(r.pago)partes.push(r.tipo==='receita'?'já recebido':'já pago');
+  el.append(partes.join(', ')+'. ');
+  el.append(r.faltando.includes('valor')||r.faltando.includes('desc')?'Complete o que faltou e toque em Adicionar.':'Confira e toque em Adicionar.');
+}
+$('#f-fala').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();aplicarFala()}});
+$('#f-fala').addEventListener('change',aplicarFala);
+function ouvir(){
+  if(!SR)return;
+  if(ouvindo&&rec){rec.stop();return}
+  rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec.onstart=()=>{ouvindo=true;$('#mic').classList.add('on');$('#vozInfo').textContent='Ouvindo… diga algo como "conta de luz 210 reais dia 15".'};
+  rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;$('#f-fala').value=t;if(e.results[e.results.length-1].isFinal)aplicarFala()};
+  rec.onerror=e=>{$('#vozInfo').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'O microfone foi bloqueado. Libere nas permissões do navegador ou digite no campo.':e.error==='no-speech'?'Não ouvi nada. Toque no microfone e fale de novo.':e.error==='network'?'O reconhecimento de voz precisa de internet.':'Não consegui ouvir ('+e.error+'). Tente de novo ou digite.'};
+  rec.onend=()=>{ouvindo=false;$('#mic').classList.remove('on')};
+  try{rec.start()}catch(e){}
+}
+$('#mic').onclick=ouvir;
+$('#tabFala').onclick=()=>{resetForm();openForm(false);ouvir()};
+
+/* ---------- lembretes ---------- */
+const DIAS=[[0,'No dia'],[1,'1 dia antes'],[2,'2 dias antes'],[3,'3 dias antes'],[5,'5 dias antes'],[7,'1 semana antes']];
+const PADRAO={dias:[1,0],hora:9,atrasadas:true,receitas:false};
+const lcfg=()=>({...PADRAO,...(LC||{})});
+const meuToken=()=>{try{return localStorage.getItem('fin-token')}catch(e){return null}};
+const ehIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const instalado=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let lembMsg=null;
+function abrirLemb(){$('#lemb').hidden=false;renderLemb()}
+$('#lembBtn').onclick=abrirLemb;$('#tabLemb').onclick=abrirLemb;
+$('#lembX').onclick=()=>{$('#lemb').hidden=true;lembMsg=null};
+$('#lemb').addEventListener('click',e=>{if(e.target.id==='lemb'){$('#lemb').hidden=true;lembMsg=null}});
+async function salvarLemb(campos){
+  if(!cloud)return;
+  try{await FB.fs.setDoc(FB.fs.doc(FB.db,'lembretes',cloud.uid),{...campos,fuso:'America/Sao_Paulo',atualizado:Date.now()},{merge:true})}
+  catch(e){lembMsg=['err','Não foi possível salvar ('+e.code+'). Confira se as regras novas do Firestore foram publicadas.'];renderLemb()}
+}
+function renderLemb(){
+  const el=$('#lembBody');
+  if(S.mode!=='cloud'||!cloud){el.innerHTML='<p class="st">Os lembretes precisam de login, porque os avisos são enviados pelo servidor mesmo com o app fechado.</p>';return}
+  const c=lcfg(),tok=meuToken(),ativoAqui=!!(tok&&c.tokens&&c.tokens[tok]&&typeof Notification!=='undefined'&&Notification.permission==='granted');
+  const nAparelhos=Object.keys(c.tokens||{}).length;
+  const suporta='Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
+  let st;
+  if(lembMsg)st=`<p class="st ${lembMsg[0]}">${esc(lembMsg[1])}</p>`;
+  else if(ativoAqui)st=`<p class="st ok">Notificações ativas neste aparelho${nAparelhos>1?' e em mais '+(nAparelhos-1):''}.</p>`;
+  else if(ehIOS&&!instalado)st=`<p class="st">No iPhone, os avisos só funcionam com o app instalado: no Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>. Abra pelo ícone e volte aqui.</p>`;
+  else if(!suporta)st=`<p class="st err">Este navegador não aceita notificações. Use o Chrome, o Edge ou o app instalado.</p>`;
+  else if(typeof Notification!=='undefined'&&Notification.permission==='denied')st=`<p class="st err">As notificações estão bloqueadas para este site. Libere nas configurações do navegador (cadeado ao lado do endereço) e tente de novo.</p>`;
+  else st=`<p class="st">Ative para receber os avisos neste aparelho.${nAparelhos?' Já há '+nAparelhos+' aparelho(s) recebendo.':''}</p>`;
+  const max=Math.max(...c.dias,0);
+  const prox=[...rows.values()].filter(r=>!r.pago&&(r.tipo==='despesa'||c.receitas)&&r.venc>=TODAY&&diasAte(r.venc)<=Math.max(max,7)).sort((a,b)=>a.venc.localeCompare(b.venc)).slice(0,6);
+  el.innerHTML=st+`
+  <div><button class="btn${ativoAqui?' ghost':''}" id="lembAtivar" ${(!suporta||(ehIOS&&!instalado))&&!ativoAqui?'disabled':''}>${ativoAqui?'Desativar neste aparelho':'Ativar notificações neste aparelho'}</button></div>
+  <div><div class="lab">Quando avisar (pode marcar mais de um)</div><div class="pills" id="lembDias">${DIAS.map(([d,l])=>`<button class="pill" data-d="${d}" aria-pressed="${c.dias.includes(d)}">${l}</button>`).join('')}</div></div>
+  <label>Horário do aviso<select id="lembHora">${Array.from({length:17},(_,i)=>i+6).map(h=>`<option value="${h}"${h===c.hora?' selected':''}>${h}h</option>`).join('')}</select></label>
+  <label class="check"><input type="checkbox" id="lembAtr" ${c.atrasadas?'checked':''}>Lembrar todo dia das contas atrasadas</label>
+  <label class="check"><input type="checkbox" id="lembRec" ${c.receitas?'checked':''}>Avisar também das receitas a receber</label>
+  <div><div class="lab">Próximos vencimentos em aberto</div>${prox.length?'<ul>'+prox.map(r=>`<li>${esc(r.desc)}: ${quando(r.venc)}, ${esc(brl.format(+r.valor||0))}</li>`).join('')+'</ul>':'<small>Nada em aberto nos próximos dias.</small>'}</div>
+  <small>Os avisos saem uma vez por dia, no horário escolhido (horário de Brasília), e podem atrasar alguns minutos. As mudanças são salvas na hora e valem para todos os seus aparelhos.</small>`;
+  $('#lembDias').onclick=e=>{const b=e.target.closest('.pill');if(!b)return;const d=+b.dataset.d;let ds=lcfg().dias.slice();ds=ds.includes(d)?ds.filter(x=>x!==d):[...ds,d].sort((a,b)=>b-a);if(!ds.length){lembMsg=['err','Escolha pelo menos um momento para avisar.'];renderLemb();return}lembMsg=null;LC={...(LC||{}),dias:ds};renderLemb();salvarLemb({dias:ds})};
+  $('#lembHora').onchange=e=>{const h=+e.target.value;LC={...(LC||{}),hora:h};salvarLemb({hora:h})};
+  $('#lembAtr').onchange=e=>{LC={...(LC||{}),atrasadas:e.target.checked};salvarLemb({atrasadas:e.target.checked})};
+  $('#lembRec').onchange=e=>{LC={...(LC||{}),receitas:e.target.checked};salvarLemb({receitas:e.target.checked})};
+  $('#lembAtivar').onclick=()=>ativoAqui?desativarPush():ativarPush();
+}
+async function ativarPush(){
+  const b=$('#lembAtivar');b.disabled=true;b.textContent='Ativando…';
+  try{
+    if(!FB.cfg.vapidKey)throw {msg:'Falta a chave de notificações (vapidKey) no firebase-config.js.'};
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted')throw {msg:'Você não permitiu as notificações. Para ativar depois, libere nas configurações do navegador.'};
+    const M=await import(FB.V+'firebase-messaging.js');
+    if(!(await M.isSupported()))throw {msg:'Este navegador não aceita notificações push.'};
+    const reg=await navigator.serviceWorker.ready;
+    const token=await M.getToken(M.getMessaging(FB.fapp),{vapidKey:FB.cfg.vapidKey,serviceWorkerRegistration:reg});
+    if(!token)throw {msg:'Não consegui registrar este aparelho. Tente de novo.'};
+    const ap=(ehIOS?'iPhone':/android/i.test(navigator.userAgent)?'Android':'Computador')+(instalado?' (app)':' (navegador)');
+    const c=lcfg();
+    await FB.fs.setDoc(FB.fs.doc(FB.db,'lembretes',cloud.uid),{dias:c.dias,hora:c.hora,atrasadas:c.atrasadas,receitas:c.receitas,fuso:'America/Sao_Paulo',tokens:{[token]:{criado:Date.now(),aparelho:ap}}},{merge:true});
+    try{localStorage.setItem('fin-token',token)}catch(e){}
+    reg.showNotification('Lembretes ativados',{body:'Você vai ser avisado dos vencimentos às '+c.hora+'h.',icon:'icons/icon-192.png',badge:'icons/icon-192.png'}).catch(()=>{});
+    lembMsg=['ok','Pronto! Este aparelho vai receber os avisos.'];
+  }catch(e){console.error(e);lembMsg=['err',e.msg||('Não deu certo ('+(e.code||e.message)+').')]}
+  renderLemb();
+}
+async function desativarPush(){
+  const tok=meuToken();
+  try{
+    if(tok)await FB.fs.updateDoc(FB.fs.doc(FB.db,'lembretes',cloud.uid),new FB.fs.FieldPath('tokens',tok),FB.fs.deleteField());
+    try{const M=await import(FB.V+'firebase-messaging.js');await M.deleteToken(M.getMessaging(FB.fapp))}catch(e){}
+    try{localStorage.removeItem('fin-token')}catch(e){}
+    lembMsg=['ok','Este aparelho não vai mais receber avisos.'];
+  }catch(e){lembMsg=['err','Não foi possível desativar ('+(e.code||e.message)+').']}
+  renderLemb();
+}
+if(new URLSearchParams(location.search).has('lembretes'))setTimeout(abrirLemb,300);
 
 resetForm();
 boot();

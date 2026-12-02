@@ -8,5 +8,7 @@ export const firebaseConfig = {
   projectId: "app-financas-88d26",
   storageBucket: "app-financas-88d26.firebasestorage.app",
   messagingSenderId: "303394919992",
-  appId: "1:303394919992:web:3ef7f9e348522eb0e938cd"
+  appId: "1:303394919992:web:3ef7f9e348522eb0e938cd",
+  // Chave pública para notificações (Configurações do projeto > Cloud Messaging > Certificados push da Web).
+  vapidKey: ""
 };
