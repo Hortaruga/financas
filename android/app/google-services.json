@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "303394919992",
+    "project_id": "app-financas-88d26",
+    "storage_bucket": "app-financas-88d26.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:303394919992:android:9f267296dd92d2c4e938cd",
+        "android_client_info": {
+          "package_name": "com.hortaruga.financas"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "303394919992-c74bvbotmo5spiiaieofou3g9vhbsjdi.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCin6b4g8Fr_c-MMoCO7H7kxoESqJJ81jg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "303394919992-c74bvbotmo5spiiaieofou3g9vhbsjdi.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
