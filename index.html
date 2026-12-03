@@ -181,6 +181,8 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar .fab{width:60px;height:60px;min-width:60px;border-radius:50%;background:var(--sea);color:#fff;margin-top:-30px;place-items:center;box-shadow:0 4px 14px #0a254055;border:3px solid var(--bg)}
 .tabbar .fab svg{width:28px;height:28px;stroke-width:2.4}
+.tabbar .fab{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s}
+.tabbar .fab.hold{transform:scale(1.12);background:var(--pink)!important;color:#fff!important}
 .formwrap{position:fixed;left:0;right:0;bottom:0;z-index:6;transform:translateY(105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
 .formwrap.open{transform:none;visibility:visible;transition:transform .25s ease}
 .formwrap:not(.open) .panel{display:block}
@@ -273,7 +275,8 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
 .ct .n i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
 .ct .s{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ct .s.neg{color:var(--pink)}
-.ct.add{min-width:56px;display:grid;place-items:center;font-size:14px;border-style:dashed}
+.ct.add{min-width:56px;display:grid;place-items:center;font-size:15px;font-weight:600;background:var(--sky);color:var(--sea);border-color:var(--sky)}
+.ct.add.big{min-width:0;flex:1;padding:12px 16px}
 .clist{display:grid;gap:8px}
 .citem{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
 .citem i{width:12px;height:12px;border-radius:50%;flex:0 0 auto}
@@ -442,8 +445,8 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
 <nav class="tabbar" aria-label="Navegação">
   <button id="tabResumo" aria-current="true"><svg viewBox="0 0 24 24"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></svg>Resumo</button>
   <button id="tabComp" aria-current="false"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16v-5M10 16V6M14 16v-8M18 16V9"/></svg>Comparar</button>
-  <button id="tabNovo" class="fab" aria-label="Novo lançamento"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button id="tabFala" class="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Falar</button>
+  <button id="tabNovo" class="fab" aria-label="Novo lançamento (segure para falar)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="tabContas"><svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 7.5z"/><path d="M16 13.5h.01"/></svg>Contas</button>
   <button id="tabLemb"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>Lembretes</button>
 </nav>
 <div class="dlg" id="lemb" hidden><div class="card" role="dialog" aria-labelledby="lembT">
@@ -859,7 +862,7 @@ function renderContas(){
   if(!S.loaded||!S.mode||(S.mode==='cloud'&&!cloud)){el.hidden=true;return}
   el.hidden=false;
   const l=ordContas();
-  if(!l.length){el.innerHTML=`<div class="ctl"><button class="ct add" id="ctAdd" style="min-width:0">+ Cadastrar suas contas (bancos, carteira) para ver o saldo de cada uma</button></div>`;$('#ctAdd').onclick=()=>abrirContas(true);return}
+  if(!l.length){el.innerHTML=`<div class="ctl"><button class="ct add big" id="ctAdd">+ Cadastrar suas contas (bancos, carteira) para ver o saldo de cada uma</button></div>`;$('#ctAdd').onclick=()=>abrirContas(true);return}
   const tot=l.reduce((a,[id])=>a+saldoConta(id),0);
   el.innerHTML=`<div class="h"><span>Saldo nas contas hoje</span><b class="${tot<0?'neg':''}">${esc(brl.format(tot))}</b></div><div class="ctl">${
     l.map(([id,c])=>{const v=saldoConta(id);return `<button class="ct" data-ct="${esc(id)}" aria-pressed="${S.conta===id}" title="Mostrar só os lançamentos de ${esc(c.nome)}"><span class="n"><i style="background:${esc(c.cor||'#8fd3ff')}"></i>${esc(c.nome)}</span><span class="s${v<0?' neg':''}">${esc(brl.format(v))}</span></button>`}).join('')
@@ -966,7 +969,18 @@ $('#sheetX').onclick=()=>{resetForm();closeForm()};
 $('#scrim').onclick=closeForm;
 $('#cancel').addEventListener('click',()=>{if(isMob())closeForm()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#formwrap').classList.contains('open')&&isMob())closeForm()});
-$('#tabNovo').onclick=()=>{resetForm();openForm()};
+// "+": toque abre o formulário; segurar abre o microfone para falar o lançamento
+{const fab=$('#tabNovo');let t=null,longo=false;
+  const solta=()=>{clearTimeout(t);t=null;fab.classList.remove('hold')};
+  fab.addEventListener('pointerdown',e=>{if(e.button)return;longo=false;fab.classList.add('hold');
+    t=setTimeout(()=>{t=null;longo=true;fab.classList.remove('hold');if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
+      resetForm();openForm(false);if(vozOk())ouvir();else $('#vozInfo').textContent='Lançamento por voz não disponível neste aparelho. Use o microfone do teclado.'},450)});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>fab.addEventListener(ev,solta));
+  fab.addEventListener('contextmenu',e=>e.preventDefault());
+  fab.onclick=()=>{if(longo){longo=false;return}resetForm();openForm();
+    try{const n=+(localStorage.getItem('fin-dicafab')||0);if(n<3&&vozOk()){localStorage.setItem('fin-dicafab',n+1);toastMsg('Dica: segure o + para lançar falando.')}}catch(e){}};
+}
+$('#tabContas').onclick=()=>abrirContas(false);
 const setTab=t=>{$('#tabResumo').setAttribute('aria-current',t==='r');$('#tabComp').setAttribute('aria-current',t==='c')};
 $('#tabResumo').onclick=()=>{if(S.view!=='mes')irPara('mes');else window.scrollTo({top:0,behavior:'smooth'})};
 $('#tabComp').onclick=()=>irPara('comp');
@@ -976,8 +990,9 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textar
 const SR=NATIVO?null:(window.SpeechRecognition||window.webkitSpeechRecognition);
 const SRN=NATIVO?PL.SpeechRecognition:null;
 let rec=null,ouvindo=false;
-if(SRN)SRN.available().then(r=>{if(!r.available){$('#mic').hidden=true;$('#tabFala').hidden=true}}).catch(()=>{});
-if(!SR&&!SRN){$('#mic').hidden=true;$('#tabFala').hidden=true;$('#f-fala').placeholder='Digite ou use o microfone do teclado: luz 210 dia 15'}
+let vozDisp=!!(SR||SRN);const vozOk=()=>vozDisp;
+if(SRN)SRN.available().then(r=>{if(!r.available){$('#mic').hidden=true;vozDisp=false}}).catch(()=>{});
+if(!SR&&!SRN){$('#mic').hidden=true;$('#f-fala').placeholder='Digite ou use o microfone do teclado: luz 210 dia 15'}
 function aplicarFala(){
   const txt=$('#f-fala').value.trim();if(!txt)return;
   const cats=[...new Set([...rows.values()].map(r=>r.cat).filter(Boolean))];
@@ -1031,7 +1046,7 @@ function ouvir(){
   try{rec.start()}catch(e){}
 }
 $('#mic').onclick=ouvir;
-$('#tabFala').onclick=()=>{resetForm();openForm(false);ouvir()};
+
 
 /* ---------- lembretes ---------- */
 const DIAS=[[0,'No dia'],[1,'1 dia antes'],[2,'2 dias antes'],[3,'3 dias antes'],[5,'5 dias antes'],[7,'1 semana antes']];
