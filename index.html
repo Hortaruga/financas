@@ -262,6 +262,34 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
 .dlg .st.err{background:color-mix(in srgb,var(--pink) 16%,transparent)}
 .dlg ul{margin:0;padding-left:18px;font-size:15px}
 .dlg small{color:var(--mute);font-size:13px}
+/* contas */
+.contas{margin-top:18px}
+.contas .h{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:#c6d6e6;margin-bottom:8px;gap:10px}
+.contas .h b{color:#fff;font-weight:500;font-size:16px;font-variant-numeric:tabular-nums}
+.ctl{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
+.ct{flex:0 0 auto;font:inherit;text-align:left;color:#fff;background:#ffffff12;border:1px solid #ffffff30;border-radius:12px;padding:8px 12px;cursor:pointer;min-width:118px;min-height:56px}
+.ct[aria-pressed=true]{background:#fff;color:var(--sea);border-color:#fff}
+.ct .n{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.85;white-space:nowrap}
+.ct .n i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.ct .s{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct .s.neg{color:var(--pink)}
+.ct.add{min-width:56px;display:grid;place-items:center;font-size:14px;border-style:dashed}
+.clist{display:grid;gap:8px}
+.citem{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.citem i{width:12px;height:12px;border-radius:50%;flex:0 0 auto}
+.citem .t{flex:1;min-width:0}.citem .t b{display:block;font-weight:600}.citem .t small{display:block}
+.citem .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.citem{flex-wrap:wrap}.citem .ac{display:flex;gap:4px}
+@media(max-width:700px){.citem .ac{width:100%;justify-content:flex-end;margin-top:-6px}}
+.cores{display:flex;flex-wrap:wrap;gap:8px}
+.cores button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.cores button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--bg)}
+.dlg form{display:grid;gap:12px}
+.dlg label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.num.tr{color:var(--mute)}
+.contas .h b.neg{color:var(--pink)}
+.citem .v.neg{color:var(--pink)}
+#contaRow[hidden],#catL[hidden],#paraL[hidden],#ctL[hidden]{display:none}
 @media(max-width:700px){.dlg{place-items:end stretch;padding:0}.dlg .card{max-width:none;border-radius:22px 22px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 .tabbar button{min-width:0;flex:1}.tabbar .fab{flex:0 0 60px}}
 </style>
@@ -285,6 +313,7 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
       <div>
         <div class="kpis" id="kpis"></div>
         <div class="split" id="split"></div>
+        <div class="contas" id="contas" hidden></div>
       </div>
       <div class="chart">
         <div class="chead">
@@ -301,7 +330,7 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
       </div>
     </div>
     <div class="note" id="note">Carregando…</div>
-    <div class="bk"><button id="exp">Exportar backup</button><label>Importar backup<input type="file" id="imp" accept="application/json,.json"></label><button id="inst" hidden>Instalar app</button><button id="lembBtn">Lembretes</button><button id="sair" hidden>Sair</button><button id="excluir" hidden>Excluir conta</button><a class="bkl" href="privacidade.html">Privacidade</a></div>
+    <div class="bk"><button id="exp">Exportar backup</button><label>Importar backup<input type="file" id="imp" accept="application/json,.json"></label><button id="inst" hidden>Instalar app</button><button id="contasBtn">Contas</button><button id="lembBtn">Lembretes</button><button id="sair" hidden>Sair</button><button id="excluir" hidden>Excluir conta</button><a class="bkl" href="privacidade.html">Privacidade</a></div>
   </div>
 </header>
 
@@ -315,6 +344,7 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
           <div class="seg" role="group" aria-label="Tipo">
             <button type="button" data-tipo="despesa" aria-pressed="true">Despesa</button>
             <button type="button" data-tipo="receita" aria-pressed="false">Receita</button>
+            <button type="button" data-tipo="transferencia" aria-pressed="false">Transferência</button>
           </div>
           <div class="voz">
             <input id="f-fala" enterkeyhint="done" autocomplete="off" placeholder="Fale ou digite: luz 210 dia 15" aria-label="Lançamento por voz ou texto">
@@ -327,8 +357,12 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
             <label>Vencimento<input id="f-venc" type="date" required></label>
           </div>
           <div class="row2">
-            <label>Categoria<input id="f-cat" list="cats" maxlength="30" placeholder="Moradia"></label>
+            <label id="catL">Categoria<input id="f-cat" list="cats" maxlength="30" placeholder="Moradia"></label>
             <label id="rep-l">Forma<select id="f-forma"><option value="1">Uma vez</option><option value="p">Parcelado</option><option value="r">Repetir todo mês</option></select></label>
+          </div>
+          <div class="row2" id="contaRow">
+            <label id="ctL"><span id="ctLab">Conta</span><select id="f-conta"></select></label>
+            <label id="paraL" hidden>Para a conta<select id="f-para"></select></label>
           </div>
           <div class="row2" id="parc" hidden>
             <label><span id="nLab">Nº de parcelas</span><input id="f-n" type="number" min="2" max="60" value="2" inputmode="numeric"></label>
@@ -353,7 +387,7 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
       <div id="migr"></div>
       <div id="overdue"></div>
       <div class="filters">
-        <div class="seg" id="fTipo"><button data-v="todos" aria-pressed="true">Todos</button><button data-v="receita" aria-pressed="false">Receitas</button><button data-v="despesa" aria-pressed="false">Despesas</button></div>
+        <div class="seg" id="fTipo"><button data-v="todos" aria-pressed="true">Todos</button><button data-v="receita" aria-pressed="false">Receitas</button><button data-v="despesa" aria-pressed="false">Despesas</button><button data-v="transferencia" aria-pressed="false">Transf.</button></div>
         <div class="seg" id="fSt"><button data-v="todos" aria-pressed="true">Todos</button><button data-v="aberto" aria-pressed="false">Em aberto</button><button data-v="atrasado" aria-pressed="false">Atrasado</button><button data-v="pago" aria-pressed="false">Pago</button></div>
         <input id="busca" type="search" placeholder="Buscar descrição ou categoria">
       </div>
@@ -416,6 +450,10 @@ main{padding-top:22px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px
   <div class="h"><h2 id="lembT">Lembretes de vencimento</h2><button class="x" id="lembX" aria-label="Fechar">×</button></div>
   <div id="lembBody"></div>
 </div></div>
+<div class="dlg" id="cdlg" hidden><div class="card" role="dialog" aria-labelledby="cdlgT">
+  <div class="h"><h2 id="cdlgT">Suas contas</h2><button class="x" id="cdlgX" aria-label="Fechar">×</button></div>
+  <div id="cdlgBody"></div>
+</div></div>
 <div id="toast" class="toast" hidden><span id="toastMsg"></span><button id="toastBtn">Desfazer</button></div>
 
 <script type="module">
@@ -436,14 +474,14 @@ const TODAY=dstr(new Date());
 const dim=(y,m)=>new Date(y,m,0).getDate();
 const addMonth=(ym,k)=>{let[y,m]=ym.split('-').map(Number);m+=k;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+'-'+pad(m)};
 const status=r=>r.pago?'pago':(r.venc<TODAY?'atrasado':'aberto');
-const stLabel=(r,s)=>s==='pago'?(r.tipo==='receita'?'Recebido':'Pago'):s==='atrasado'?'Atrasado':'Em aberto';
+const stLabel=(r,s)=>s==='pago'?(r.tipo==='receita'?'Recebido':r.tipo==='transferencia'?'Feita':'Pago'):s==='atrasado'?'Atrasado':r.tipo==='transferencia'?'Agendada':'Em aberto';
 const newId=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const fmtDia=v=>v.slice(8)+'/'+v.slice(5,7);
 const diasAte=v=>Math.round((Date.UTC(+v.slice(0,4),+v.slice(5,7)-1,+v.slice(8,10))-Date.UTC(+TODAY.slice(0,4),+TODAY.slice(5,7)-1,+TODAY.slice(8,10)))/864e5);
 const quando=v=>{const d=diasAte(v);return d===0?'hoje':d===1?'amanhã':d<0?(d===-1?'venceu ontem':'venceu há '+(-d)+' dias'):'em '+d+' dias'};
 
-const S={view:'mes',ym:TODAY.slice(0,7),cTipo:'despesa',tipo:'despesa',fTipo:'todos',fSt:'todos',q:'',edit:null,loaded:false,mode:null};
-let rows=new Map(),lastDel=null,toastT=null;
+const S={view:'mes',ym:TODAY.slice(0,7),cTipo:'despesa',tipo:'despesa',fTipo:'todos',fSt:'todos',q:'',edit:null,loaded:false,mode:null,conta:null};
+let rows=new Map(),contas=new Map(),lastDel=null,toastT=null;
 
 /* ---------- storage ---------- */
 // Sem Firebase configurado: dados só neste aparelho (localStorage).
@@ -454,6 +492,19 @@ function loadLocal(){try{const o=JSON.parse(localStorage.getItem('fin-lanc')||'{
 function readLocal(){try{return Object.entries(JSON.parse(localStorage.getItem('fin-lanc')||'{}'))}catch(e){return []}}
 function saveLocal(){try{localStorage.setItem('fin-lanc',JSON.stringify(Object.fromEntries(rows)))}catch(e){}}
 const ref=id=>cloud.fs.doc(cloud.db,'users',cloud.uid,'lancamentos',id);
+/* contas (bancos, carteira...): users/{uid}/contas/{id} ou 'fin-contas' no aparelho */
+const refC=id=>cloud.fs.doc(cloud.db,'users',cloud.uid,'contas',id);
+function loadContasLocal(){try{contas=new Map(Object.entries(JSON.parse(localStorage.getItem('fin-contas')||'{}')))}catch(e){contas=new Map()}}
+function readContasLocal(){try{return Object.entries(JSON.parse(localStorage.getItem('fin-contas')||'{}'))}catch(e){return []}}
+function saveContasLocal(){try{localStorage.setItem('fin-contas',JSON.stringify(Object.fromEntries(contas)))}catch(e){}}
+async function putConta(id,data){
+  if(cloud){cloud.fs.setDoc(refC(id),data).catch(fail);return}
+  contas.set(id,data);saveContasLocal();render();if(!$('#cdlg').hidden)renderContasDlg();
+}
+async function delConta(id){
+  if(cloud){cloud.fs.deleteDoc(refC(id)).catch(fail);return}
+  contas.delete(id);saveContasLocal();render();if(!$('#cdlg').hidden)renderContasDlg();
+}
 const fail=e=>{console.error(e);toastMsg('Não foi possível salvar na nuvem. Tente de novo.')};
 async function put(id,data){
   if(cloud){cloud.fs.setDoc(ref(id),data).catch(fail);return}
@@ -470,13 +521,18 @@ async function putMany(entries){
   }
   for(const[id,d]of entries)rows.set(id,d);saveLocal();render();
 }
+async function putManyContas(entries){
+  if(!entries.length)return;
+  if(cloud){const b=cloud.fs.writeBatch(cloud.db);entries.slice(0,400).forEach(([id,d])=>b.set(refC(id),d));b.commit().catch(fail);return}
+  for(const[id,d]of entries)contas.set(id,d);saveContasLocal();render();
+}
 function note(t){$('#note').textContent=t}
 
 async function boot(){
   let cfg=null;
   try{cfg=(await import('./firebase-config.js')).firebaseConfig}catch(e){}
   if(!cfg||!cfg.apiKey){
-    loadLocal();S.loaded=true;S.mode='local';render();
+    loadLocal();loadContasLocal();S.loaded=true;S.mode='local';render();
     let persisted=false;
     try{persisted=navigator.storage&&navigator.storage.persist?await navigator.storage.persist():false}catch(e){}
     note('Seus dados ficam salvos neste aparelho'+(persisted?' (armazenamento protegido)':'')+'. Faça um backup de vez em quando.');
@@ -495,11 +551,12 @@ async function boot(){
   if(cfg.emulator){authM.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});fs.connectFirestoreEmulator(db,'127.0.0.1',8080)} // só para testes locais
   setupAuth(auth,authM);
   FB={V,cfg,fapp,fs,db,auth,authM};
-  let unsub=null,unsubL=null;
+  let unsub=null,unsubL=null,unsubC=null;
   authM.onAuthStateChanged(auth,u=>{
     if(unsub){unsub();unsub=null}
     if(unsubL){unsubL();unsubL=null}
-    cloud=null;rows=new Map();S.loaded=false;LC=null;
+    if(unsubC){unsubC();unsubC=null}
+    cloud=null;rows=new Map();contas=new Map();S.loaded=false;S.conta=null;LC=null;
     if(!u){$('#sair').hidden=true;$('#excluir').hidden=true;showAuth();render();note('');return}
     hideAuth();
     cloud={fs,db,uid:u.uid};
@@ -512,18 +569,22 @@ async function boot(){
       clearTimeout(timer);
       rows=new Map(snap.docs.map(d=>[d.id,d.data()]));S.loaded=true;render();offerMigration();
     },err=>{clearTimeout(timer);console.error(err);S.loaded=true;render();note('Erro ao ler seus dados ('+err.code+'). Saia e entre de novo.')});
+    unsubC=fs.onSnapshot(fs.collection(db,'users',u.uid,'contas'),snap=>{
+      contas=new Map(snap.docs.map(d=>[d.id,d.data()]));render();offerMigration();if(!$('#cdlg').hidden)renderContasDlg();
+    },err=>console.warn('contas',err.code));
     unsubL=fs.onSnapshot(fs.doc(db,'lembretes',u.uid),d=>{LC=d.exists()?d.data():null;render();if(!$('#lemb').hidden)renderLemb()},err=>console.warn('lembretes',err.code));
   });
 }
 
 /* dados que estavam só no aparelho -> conta */
 function offerMigration(){
-  const el=$('#migr');const local=readLocal();
+  const el=$('#migr');const local=readLocal(),lc=readContasLocal().filter(([id])=>!contas.has(id));
+  if(cloud&&!local.length&&lc.length){putManyContas(lc);try{localStorage.removeItem('fin-contas')}catch(e){}}
   if(!cloud||!local.length){el.innerHTML='';return}
   el.innerHTML=`<div class="migr">Encontrei <b>${local.length}</b> lançamentos salvos só neste aparelho, de antes do login. Quer enviar para sua conta?<div class="acts"><button class="btn" id="mUp">Enviar para minha conta</button><button class="btn ghost" id="mNo">Descartar</button></div></div>`;
-  $('#mUp').onclick=async()=>{const l=readLocal().filter(([id])=>!rows.has(id));await putMany(l);try{localStorage.removeItem('fin-lanc')}catch(e){}el.innerHTML='';toastMsg(l.length+' lançamentos enviados.')};
+  $('#mUp').onclick=async()=>{const l=readLocal().filter(([id])=>!rows.has(id));await putManyContas(readContasLocal().filter(([id])=>!contas.has(id)));await putMany(l);try{localStorage.removeItem('fin-lanc');localStorage.removeItem('fin-contas')}catch(e){}el.innerHTML='';toastMsg(l.length+' lançamentos enviados.')};
   $('#mNo').onclick=()=>{el.innerHTML=`<div class="migr">Apagar de vez os ${local.length} lançamentos deste aparelho? Eles não estão na sua conta.<div class="acts"><button class="btn" id="mNo2">Apagar</button><button class="btn ghost" id="mBack">Voltar</button></div></div>`;
-    $('#mNo2').onclick=()=>{try{localStorage.removeItem('fin-lanc')}catch(e){}el.innerHTML=''};$('#mBack').onclick=offerMigration};
+    $('#mNo2').onclick=()=>{try{localStorage.removeItem('fin-lanc');localStorage.removeItem('fin-contas')}catch(e){}el.innerHTML=''};$('#mBack').onclick=offerMigration};
 }
 
 /* ---------- login ---------- */
@@ -564,14 +625,21 @@ setAuthMode('login');
 
 /* ---------- backup ---------- */
 $('#exp').onclick=()=>{
-  const blob=new Blob([JSON.stringify({app:'financas',versao:1,exportado:new Date().toISOString(),lancamentos:Object.fromEntries(rows)},null,1)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'financas',versao:1,exportado:new Date().toISOString(),lancamentos:Object.fromEntries(rows),contas:Object.fromEntries(contas)},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='financas-backup-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 };
 $('#imp').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{const o=JSON.parse(await f.text());const l=o.lancamentos||o;const out=[];
-    for(const[id,r]of Object.entries(l)){if(r&&r.venc&&r.desc&&(r.tipo==='receita'||r.tipo==='despesa'))out.push([String(id).replace(/[^\w.-]/g,'_').slice(0,60)||newId(),{tipo:r.tipo,desc:String(r.desc).slice(0,80),cat:String(r.cat||'').slice(0,30),valor:+r.valor||0,venc:String(r.venc).slice(0,10),pago:!!r.pago,pagoEm:r.pagoEm||null,criado:+r.criado||Date.now()}])}
-    await putMany(out);toastMsg(out.length+' lançamentos importados.');
+  try{const o=JSON.parse(await f.text());const l=o.lancamentos||o;const out=[],cs=[];
+    const lid=id=>String(id).replace(/[^\w.-]/g,'_').slice(0,60)||newId();
+    for(const[id,c]of Object.entries(o.contas||{}))if(c&&c.nome)cs.push([lid(id),limpaConta(c)]);
+    for(const[id,r]of Object.entries(l)){if(r&&r.venc&&r.desc&&['receita','despesa','transferencia'].includes(r.tipo)){
+      const d={tipo:r.tipo,desc:String(r.desc).slice(0,80),cat:String(r.cat||'').slice(0,30),valor:+r.valor||0,venc:String(r.venc).slice(0,10),pago:!!r.pago,pagoEm:r.pagoEm||null,criado:+r.criado||Date.now()};
+      for(const k of ['conta','de','para','grupo'])if(r[k])d[k]=String(r[k]).slice(0,60);
+      if(r.parcela)d.parcela=r.parcela;
+      if(d.tipo==='transferencia'&&!(d.de&&d.para))continue;
+      out.push([lid(id),d])}}
+    await putManyContas(cs);await putMany(out);toastMsg(out.length+' lançamentos importados.');
   }catch(err){toastMsg('Arquivo de backup inválido.')}
   e.target.value='';
 };
@@ -604,7 +672,8 @@ async function seed(){
 }
 
 /* ---------- render ---------- */
-function monthRows(){return [...rows].filter(([,r])=>r.venc&&r.venc.startsWith(S.ym))}
+function monthRows(){return [...rows].filter(([,r])=>r.venc&&r.venc.startsWith(S.ym)&&daConta(r))}
+const daConta=r=>!S.conta||(S.conta==='-'?(r.tipo!=='transferencia'&&!(r.conta&&contas.has(r.conta))):(r.conta===S.conta||r.de===S.conta||r.para===S.conta));
 function render(){
   if(S.view==='comp'){renderComp();return}
   const [y,m]=S.ym.split('-').map(Number);
@@ -613,7 +682,7 @@ function render(){
   const sum=(f)=>mr.filter(f).reduce((a,r)=>a+(+r.valor||0),0);
   const rec=sum(r=>r.tipo==='receita'),des=sum(r=>r.tipo==='despesa');
   const recP=sum(r=>r.tipo==='receita'&&r.pago),desP=sum(r=>r.tipo==='despesa'&&r.pago);
-  const allOver=[...rows.values()].filter(r=>status(r)==='atrasado');
+  const allOver=[...rows.values()].filter(r=>status(r)==='atrasado'&&daConta(r));
   const overDes=allOver.filter(r=>r.tipo==='despesa'),overRec=allOver.filter(r=>r.tipo==='receita');
   const ov=overDes.reduce((a,r)=>a+(+r.valor||0),0);
   $('#kpis').innerHTML=[
@@ -629,6 +698,7 @@ function render(){
     <div class="bar"><i style="width:${w(p)}%;background:var(--ok)"></i><i style="width:${w(a)}%;background:var(--wait)"></i><i style="width:${w(o)}%;background:var(--pink)"></i></div></div>`;
   };
   $('#split').innerHTML=bar('receita',rec)+bar('despesa',des);
+  renderContas();
   draw();
   // overdue banner
   const prevOver=allOver.filter(r=>!r.venc.startsWith(S.ym));
@@ -650,12 +720,14 @@ function table(){
   const list=monthRows().filter(([,r])=>(S.fTipo==='todos'||r.tipo===S.fTipo)&&(S.fSt==='todos'||status(r)===S.fSt)&&(!q||(r.desc+' '+(r.cat||'')).toLowerCase().includes(q)))
     .sort((a,b)=>a[1].venc.localeCompare(b[1].venc)||a[1].desc.localeCompare(b[1].desc));
   if(!list.length){el.innerHTML='<div class="empty">Nada neste mês com esses filtros.</div>';return}
-  const tot=list.reduce((a,[,r])=>a+(r.tipo==='receita'?1:-1)*(+r.valor||0),0);
+  const sinal=r=>r.tipo==='receita'?1:r.tipo==='despesa'?-1:(S.conta&&S.conta!=='-'?(r.para===S.conta?1:-1):0);
+  const tot=list.reduce((a,[,r])=>a+sinal(r)*(+r.valor||0),0);
+  const cn=id=>id&&contas.has(id)?contas.get(id).nome:'?';
   el.innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Venc.</th><th>Descrição</th><th class="num">Valor</th><th>Status</th><th></th></tr></thead><tbody>${
     list.map(([id,r])=>{const s=status(r);return `<tr>
       <td class="d" data-l="Venc.">${fmtDia(r.venc)}</td>
-      <td class="desc"><b>${esc(r.desc)}</b><small>${esc(r.cat||'Sem categoria')} · ${r.tipo==='receita'?'Receita':'Despesa'}</small></td>
-      <td class="num ${r.tipo==='receita'?'in':''}">${r.tipo==='receita'?'+':'−'} ${esc(brl.format(+r.valor||0))}</td>
+      <td class="desc"><b>${esc(r.desc)}</b><small>${r.tipo==='transferencia'?'Transferência · '+esc(cn(r.de))+' → '+esc(cn(r.para)):esc(r.cat||'Sem categoria')+' · '+(r.tipo==='receita'?'Receita':'Despesa')+(r.conta&&contas.has(r.conta)?' · '+esc(cn(r.conta)):'')}</small></td>
+      <td class="num ${sinal(r)>0?'in':r.tipo==='transferencia'&&!sinal(r)?'tr':''}">${sinal(r)>0?'+':sinal(r)<0?'−':'⇄'} ${esc(brl.format(+r.valor||0))}</td>
       <td class="st"><button class="chip ${s}" data-tog="${esc(id)}" title="Clique para alternar">${stLabel(r,s)}</button></td>
       <td class="ops"><button class="ic" data-ed="${esc(id)}">Editar</button><button class="ic" data-del="${esc(id)}">Excluir</button></td></tr>`}).join('')
   }</tbody><tfoot><tr><td colspan="2">${list.length} ${list.length===1?'lançamento':'lançamentos'}</td><td class="num">${esc(brl.format(tot))}</td><td colspan="2"></td></tr></tfoot></table></div>`;
@@ -687,9 +759,28 @@ $('#cTipo').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 
 /* ---------- form ---------- */
 const form=$('#form');
-function setTipo(t){S.tipo=t;form.querySelectorAll('[data-tipo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tipo===t));$('#pago-l').textContent=t==='receita'?'Já foi recebido':'Já está pago'}
+function setTipo(t){S.tipo=t;form.querySelectorAll('[data-tipo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tipo===t));
+  const tr=t==='transferencia';
+  $('#pago-l').textContent=t==='receita'?'Já foi recebido':tr?'Já foi feita':'Já está pago';
+  $('#catL').hidden=tr;$('#paraL').hidden=!tr;$('#ctLab').textContent=tr?'Da conta':t==='receita'?'Entra na conta':'Sai da conta';
+  $('#f-desc').required=!tr;$('#f-desc').placeholder=tr?'Ex.: Reserva (opcional)':'Ex.: Aluguel';
+  const op=$('#f-forma').querySelector('[value=p]');op.disabled=tr;if(tr&&$('#f-forma').value==='p')$('#f-forma').value='1';
+  fillContaSel();syncForma()}
+/* selects de conta do formulário */
+const ordContas=()=>[...contas].sort((a,b)=>(a[1].ordem||0)-(b[1].ordem||0)||a[1].nome.localeCompare(b[1].nome));
+function fillContaSel(){
+  const tr=S.tipo==='transferencia',l=ordContas();
+  $('#contaRow').hidden=!l.length&&!tr;
+  for(const [q,vazio] of [['#f-conta',tr?'Escolha a conta':'Sem conta'],['#f-para','Escolha a conta']]){
+    const sel=$(q),v=sel.value;
+    sel.innerHTML=`<option value="">${vazio}</option>`+l.map(([id,c])=>`<option value="${esc(id)}">${esc(c.nome)}</option>`).join('');
+    if(v&&contas.has(v))sel.value=v;
+  }
+  if(tr&&l.length<2)$('#parcInfo').textContent='Cadastre pelo menos duas contas para transferir (botão Contas).';
+}
+function ultConta(){try{const v=localStorage.getItem('fin-ultconta');return v&&contas.has(v)?v:''}catch(e){return ''}}
 form.querySelectorAll('[data-tipo]').forEach(b=>b.onclick=()=>setTipo(b.dataset.tipo));
-function resetForm(){form.reset();S.edit=null;setTipo('despesa');$('#f-venc').value=S.ym===TODAY.slice(0,7)?TODAY:S.ym+'-01';$('#formTitle').textContent='Novo lançamento';$('#save').textContent='Adicionar';$('#cancel').hidden=true;$('#rep-l').hidden=false;$('#segL').hidden=true;$('#vozInfo').textContent='';syncForma()}
+function resetForm(){form.reset();S.edit=null;setTipo('despesa');$('#f-conta').value=S.conta&&contas.has(S.conta)?S.conta:ultConta();$('#f-venc').value=S.ym===TODAY.slice(0,7)?TODAY:S.ym+'-01';$('#formTitle').textContent='Novo lançamento';$('#save').textContent='Adicionar';$('#cancel').hidden=true;$('#rep-l').hidden=false;$('#segL').hidden=true;$('#vozInfo').textContent='';syncForma()}
 const parseValor=v=>parseFloat(String(v).replace(/\s|R\$/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
 // divide em parcelas; centavos que sobram vão para a primeira
 function dividir(total,n){const c=Math.round(total*100),base=Math.floor(c/n),resto=c-base*n;return Array.from({length:n},(_,i)=>(base+(i===0?resto:0))/100)}
@@ -697,6 +788,7 @@ function syncForma(){
   const f=$('#f-forma').value,edit=!!S.edit;
   $('#parc').hidden=edit||f==='1';$('#vtL').hidden=f!=='p';$('#nLab').textContent=f==='p'?'Nº de parcelas':'Quantos meses';
   const el=$('#parcInfo');el.textContent='';
+  if(S.tipo==='transferencia'&&contas.size<2){el.textContent='Cadastre pelo menos duas contas para transferir (botão Contas).';return}
   if(edit||f==='1')return;
   const n=Math.min(60,Math.max(2,+$('#f-n').value||2)),v=parseValor($('#f-valor').value),venc=$('#f-venc').value;
   if(!(v>0)||!venc)return;
@@ -711,16 +803,24 @@ form.addEventListener('submit',async e=>{
   e.preventDefault();
   const valor=parseValor($('#f-valor').value);
   if(!(valor>0)){$('#f-valor').setCustomValidity('Informe um valor maior que zero');$('#f-valor').reportValidity();return}
-  const venc=$('#f-venc').value,pago=$('#f-pago').checked;
-  const base={tipo:S.tipo,desc:$('#f-desc').value.trim(),cat:$('#f-cat').value.trim(),valor:Math.round(valor*100)/100,pago};
+  const venc=$('#f-venc').value,pago=$('#f-pago').checked,tr=S.tipo==='transferencia';
+  const base={tipo:S.tipo,desc:$('#f-desc').value.trim(),cat:tr?'':$('#f-cat').value.trim(),valor:Math.round(valor*100)/100,pago};
+  const ct=$('#f-conta').value;
+  if(tr){const de=ct,para=$('#f-para').value;
+    if(!de||!para||de===para){toastMsg(contas.size<2?'Cadastre pelo menos duas contas para transferir.':'Escolha duas contas diferentes.');return}
+    base.de=de;base.para=para;if(!base.desc)base.desc='Transferência'}
+  else if(ct)base.conta=ct;
+  try{if(ct)localStorage.setItem('fin-ultconta',ct)}catch(e){}
+  // tira campos que não valem mais (ex.: virou transferência ou ficou sem conta)
+  const limpa=d=>{if(d.tipo==='transferencia')delete d.conta;else{delete d.de;delete d.para}if(!d.conta)delete d.conta;return d};
   if(S.edit){
-    const old=rows.get(S.edit)||{};const ed={...old,...base,venc,pagoEm:pago?(old.pagoEm||TODAY):null};
+    const old=rows.get(S.edit)||{};const ed=limpa({...old,conta:null,...base,venc,pagoEm:pago?(old.pagoEm||TODAY):null});
     if(old.parcela)ed.desc=base.desc.replace(/\s*\(\d+\/\d+\)$/,'')+` (${old.parcela.i}/${old.parcela.n})`;
     const out=[[S.edit,ed]];
     if(old.grupo&&$('#f-seg').checked){
       const nome=base.desc.replace(/\s*\(\d+\/\d+\)$/,'');
       for(const[id,r]of rows)if(id!==S.edit&&r.grupo===old.grupo&&r.venc>old.venc)
-        out.push([id,{...r,tipo:base.tipo,cat:base.cat,valor:base.valor,desc:r.parcela?`${nome} (${r.parcela.i}/${r.parcela.n})`:nome}]);
+        out.push([id,limpa({...r,conta:null,de:base.de,para:base.para,...(base.conta?{conta:base.conta}:{}),tipo:base.tipo,cat:base.cat,valor:base.valor,desc:r.parcela?`${nome} (${r.parcela.i}/${r.parcela.n})`:nome})]);
     }
     await putMany(out);if(out.length>1)toastMsg((out.length-1)+' parcelas seguintes também atualizadas.');
     resetForm();if(isMob())closeForm();return}
@@ -739,12 +839,93 @@ form.addEventListener('submit',async e=>{
 });
 $('#f-valor').oninput=e=>e.target.setCustomValidity('');
 
+/* ---------- contas: saldos ---------- */
+const TIPOS_C={corrente:'Conta corrente',poupanca:'Poupança',carteira:'Carteira / dinheiro',invest:'Investimento',outro:'Outra'};
+const CORES=['#8a05be','#ec7000','#cc092f','#005ca9','#fcc200','#00a868','#ff7a00','#1f1f1f','#8fd3ff','#ff5c8a'];
+// saldo = saldo informado na data + o que foi pago/recebido/transferido a partir dessa data
+function saldoConta(id,ate=TODAY,previsto=false){
+  const c=contas.get(id);if(!c)return 0;let v=+c.saldoInicial||0;const desde=c.dataSaldo||'0000';
+  for(const r of rows.values()){
+    const dt=r.pago?(r.pagoEm||r.venc):r.venc;
+    if((!r.pago&&!previsto)||!dt||dt<desde||dt>ate)continue;
+    const x=+r.valor||0;
+    if(r.tipo==='transferencia'){if(r.para===id)v+=x;if(r.de===id)v-=x}
+    else if(r.conta===id)v+=r.tipo==='receita'?x:-x;
+  }
+  return Math.round(v*100)/100;
+}
+function renderContas(){
+  const el=$('#contas');
+  if(!S.loaded||!S.mode||(S.mode==='cloud'&&!cloud)){el.hidden=true;return}
+  el.hidden=false;
+  const l=ordContas();
+  if(!l.length){el.innerHTML=`<div class="ctl"><button class="ct add" id="ctAdd" style="min-width:0">+ Cadastrar suas contas (bancos, carteira) para ver o saldo de cada uma</button></div>`;$('#ctAdd').onclick=()=>abrirContas(true);return}
+  const tot=l.reduce((a,[id])=>a+saldoConta(id),0);
+  el.innerHTML=`<div class="h"><span>Saldo nas contas hoje</span><b class="${tot<0?'neg':''}">${esc(brl.format(tot))}</b></div><div class="ctl">${
+    l.map(([id,c])=>{const v=saldoConta(id);return `<button class="ct" data-ct="${esc(id)}" aria-pressed="${S.conta===id}" title="Mostrar só os lançamentos de ${esc(c.nome)}"><span class="n"><i style="background:${esc(c.cor||'#8fd3ff')}"></i>${esc(c.nome)}</span><span class="s${v<0?' neg':''}">${esc(brl.format(v))}</span></button>`}).join('')
+  }<button class="ct add" id="ctAdd" aria-label="Gerenciar contas">+</button></div>`;
+  $('#ctAdd').onclick=()=>abrirContas(false);
+}
+$('#contas').addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(!b)return;S.conta=S.conta===b.dataset.ct?null:b.dataset.ct;render();
+  if(S.conta)toastMsg('Mostrando só '+contas.get(S.conta).nome+'. Toque de novo para ver tudo.')});
+const limpaConta=c=>({nome:String(c.nome).slice(0,40),tipo:TIPOS_C[c.tipo]?c.tipo:'outro',saldoInicial:Math.round((+c.saldoInicial||0)*100)/100,dataSaldo:/^\d{4}-\d\d-\d\d$/.test(c.dataSaldo||'')?c.dataSaldo:TODAY,cor:/^#[0-9a-f]{6}$/i.test(c.cor||'')?c.cor:CORES[0],ordem:+c.ordem||0,origem:c.origem==='openfinance'?'openfinance':'manual',...(c.idExterno?{idExterno:String(c.idExterno).slice(0,80)}:{}),criado:+c.criado||Date.now()});
+let cEdit=null;
+function abrirContas(novo){$('#cdlg').hidden=false;cEdit=novo?'':null;renderContasDlg()}
+$('#contasBtn').onclick=()=>abrirContas(false);
+$('#cdlgX').onclick=()=>{$('#cdlg').hidden=true;cEdit=null};
+$('#cdlg').addEventListener('click',e=>{if(e.target.id==='cdlg'){$('#cdlg').hidden=true;cEdit=null}});
+function renderContasDlg(){
+  const b=$('#cdlgBody'),l=ordContas();
+  if(cEdit!==null){
+    const c=cEdit?contas.get(cEdit):null;if(cEdit&&!c){cEdit=null;return renderContasDlg()}
+    const cor=c?c.cor:CORES[l.length%CORES.length];
+    b.innerHTML=`<form id="cForm">
+      <label>Nome<input id="c-nome" required maxlength="40" placeholder="Ex.: Nubank, Itaú, Carteira" value="${esc(c?c.nome:'')}"></label>
+      <label>Tipo<select id="c-tipo">${Object.entries(TIPOS_C).map(([k,v])=>`<option value="${k}"${(c?c.tipo:'corrente')===k?' selected':''}>${v}</option>`).join('')}</select></label>
+      <div class="row2"><label>Saldo (R$)<input id="c-saldo" inputmode="decimal" placeholder="0,00" value="${c?esc(String(c.saldoInicial).replace('.',',')):''}"></label>
+      <label>No início do dia<input id="c-data" type="date" required value="${esc(c?c.dataSaldo:TODAY)}"></label></div>
+      <small>Informe quanto tinha na conta nessa data. Daí pra frente, o app soma o que você recebeu e tira o que pagou por ela. Pode ser negativo (ex.: -150 no cheque especial).</small>
+      <div><div class="lab">Cor</div><div class="cores" id="c-cores">${CORES.map(x=>`<button type="button" data-cor="${x}" style="background:${x}" aria-label="Cor ${x}" aria-pressed="${x===cor}"></button>`).join('')}</div></div>
+      <div class="acts"><button class="btn" type="submit">${c?'Salvar':'Adicionar conta'}</button><button class="btn ghost" type="button" id="cVolta">Voltar</button></div>
+    </form>`;
+    let corSel=cor;
+    $('#c-cores').onclick=e=>{const x=e.target.closest('[data-cor]');if(!x)return;corSel=x.dataset.cor;$('#c-cores').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===x))};
+    $('#cVolta').onclick=()=>{cEdit=null;renderContasDlg()};
+    $('#cForm').onsubmit=async e=>{e.preventDefault();
+      const sv=$('#c-saldo').value.trim(),neg=/^-/.test(sv),n=sv?parseValor(sv.replace(/^-/,'')):0;
+      if(sv&&isNaN(n)){$('#c-saldo').setCustomValidity('Valor inválido');$('#c-saldo').reportValidity();return}
+      const d=limpaConta({...(c||{}),nome:$('#c-nome').value.trim(),tipo:$('#c-tipo').value,saldoInicial:neg?-n:n,dataSaldo:$('#c-data').value,cor:corSel,ordem:c?c.ordem:l.length});
+      const id=cEdit||('c'+newId().slice(1));cEdit=null;await putConta(id,d);renderContasDlg();fillContaSel();
+      toastMsg(c?'Conta atualizada.':'Conta “'+d.nome+'” adicionada.')};
+    $('#c-saldo').oninput=e=>e.target.setCustomValidity('');
+    setTimeout(()=>{const i=$('#c-nome');if(i)i.focus()},50);return;
+  }
+  const fim=(()=>{const[y,m]=TODAY.slice(0,7).split('-').map(Number);return TODAY.slice(0,7)+'-'+pad(dim(y,m))})();
+  b.innerHTML=(l.length?`<div class="clist">${l.map(([id,c])=>{const v=saldoConta(id),p=saldoConta(id,fim,true);return `<div class="citem"><i style="background:${esc(c.cor)}"></i><div class="t"><b>${esc(c.nome)}</b><small>${TIPOS_C[c.tipo]||'Conta'}${c.origem==='openfinance'?' · conectada':''}${p!==v?' · fim do mês: '+esc(brl.format(p)):''}</small></div><span class="v${v<0?' neg':''}">${esc(brl.format(v))}</span><span class="ac"><button class="ic" data-ce="${esc(id)}">Editar</button><button class="ic" data-cx="${esc(id)}">Excluir</button></span></div>`}).join('')}</div>`
+    :`<p style="margin:0">Cadastre onde seu dinheiro fica: bancos, carteira, poupança. Cada lançamento pode dizer de qual conta saiu ou entrou, e você vê o saldo de cada uma.</p>`)+
+    `<div class="acts"><button class="btn" id="cNova">+ Nova conta</button></div>
+    <small>Em breve: conectar o banco pelo Open Finance para os saldos e lançamentos virem sozinhos.</small>`;
+  $('#cNova').onclick=()=>{cEdit='';renderContasDlg()};
+  b.querySelectorAll('[data-ce]').forEach(x=>x.onclick=()=>{cEdit=x.dataset.ce;renderContasDlg()});
+  b.querySelectorAll('[data-cx]').forEach(x=>x.onclick=async()=>{const id=x.dataset.cx,c=contas.get(id);if(!c)return;
+    const lig=[...rows].filter(([,r])=>r.conta===id),trs=[...rows].filter(([,r])=>r.tipo==='transferencia'&&(r.de===id||r.para===id));
+    const det=[lig.length?lig.length+(lig.length===1?' lançamento fica':' lançamentos ficam')+' sem conta (não são apagados)':'',trs.length?trs.length+(trs.length===1?' transferência dela será apagada':' transferências dela serão apagadas'):''].filter(Boolean).join('; ');
+    $('#cdlg').hidden=true;
+    const ok=await ask('Excluir “'+c.nome+'”?',det?det+'.':'Nenhum lançamento usa esta conta.',[['sim','Excluir conta'],['','Cancelar']]);
+    $('#cdlg').hidden=false;if(!ok)return;
+    if(lig.length)await putMany(lig.map(([i,r])=>{const d={...r};delete d.conta;return [i,d]}));
+    for(const[i]of trs)await del(i);
+    if(S.conta===id)S.conta=null;
+    await delConta(id);fillContaSel();toastMsg('Conta excluída.')});
+}
+
 /* ---------- list actions ---------- */
 $('#tabela').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.tog){const id=t.dataset.tog,r=rows.get(id);if(!r)return;await put(id,{...r,pago:!r.pago,pagoEm:r.pago?null:TODAY})}
   if(t.dataset.ed){const id=t.dataset.ed,r=rows.get(id);if(!r)return;S.edit=id;setTipo(r.tipo);
     $('#f-desc').value=r.desc;$('#f-valor').value=String(r.valor).replace('.',',');$('#f-venc').value=r.venc;$('#f-cat').value=r.cat||'';$('#f-pago').checked=!!r.pago;
+    $('#f-conta').value=r.tipo==='transferencia'?(r.de||''):(r.conta&&contas.has(r.conta)?r.conta:'');$('#f-para').value=r.para||'';
     $('#formTitle').textContent='Editar lançamento';$('#save').textContent='Salvar alterações';$('#cancel').hidden=false;$('#rep-l').hidden=true;
     const prox=r.grupo?[...rows.values()].filter(x=>x.grupo===r.grupo&&x.venc>r.venc).length:0;
     $('#segL').hidden=!prox;$('#f-seg').checked=false;$('#segL').querySelector('span').textContent=r.parcela?`Aplicar também às próximas ${prox} parcelas`:`Aplicar também aos próximos ${prox} meses`;syncForma();
@@ -800,8 +981,9 @@ if(!SR&&!SRN){$('#mic').hidden=true;$('#tabFala').hidden=true;$('#f-fala').place
 function aplicarFala(){
   const txt=$('#f-fala').value.trim();if(!txt)return;
   const cats=[...new Set([...rows.values()].map(r=>r.cat).filter(Boolean))];
-  const r=interpretar(txt,{baseYm:S.ym!==TODAY.slice(0,7)?S.ym:null,categorias:cats});
+  const r=interpretar(txt,{baseYm:S.ym!==TODAY.slice(0,7)?S.ym:null,categorias:cats,contas:[...contas].map(([id,c])=>({id,nome:c.nome}))});
   setTipo(r.tipo);
+  if(r.tipo==='transferencia'){$('#f-conta').value=r.de;$('#f-para').value=r.para}else if(r.conta)$('#f-conta').value=r.conta;
   if(r.desc)$('#f-desc').value=r.desc;
   if(r.valor)$('#f-valor').value=r.valor.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),$('#f-valor').setCustomValidity('');
   if(r.venc)$('#f-venc').value=r.venc;
@@ -811,11 +993,14 @@ function aplicarFala(){
   syncForma();
   const el=$('#vozInfo');el.textContent='';
   const b=document.createElement('b');b.textContent='Entendi: ';el.append(b);
-  const partes=[r.tipo==='receita'?'receita':'despesa',r.desc||'(sem descrição)',r.cat||'sem categoria',r.valor?brl.format(r.valor):'(sem valor)',r.venc?fmtDia(r.venc):'data de hoje'];
-  if(r.pago)partes.push(r.tipo==='receita'?'já recebido':'já pago');
+  const cn=id=>contas.has(id)?contas.get(id).nome:'?';
+  const partes=r.tipo==='transferencia'?['transferência de '+cn(r.de)+' para '+cn(r.para)]:[r.tipo==='receita'?'receita':'despesa',r.desc||'(sem descrição)',r.cat||'sem categoria'];
+  if(r.conta)partes.push((r.tipo==='receita'?'na conta ':'pela conta ')+cn(r.conta));
+  partes.push(r.valor?brl.format(r.valor):'(sem valor)',r.venc?fmtDia(r.venc):'data de hoje');
+  if(r.pago)partes.push(r.tipo==='receita'?'já recebido':r.tipo==='transferencia'?'já feita':'já pago');
   if(r.parcelas)partes.push(`em ${r.parcelas}x`+(r.valorDaParcela?' (valor de cada parcela)':' (valor total)'));
   el.append(partes.join(', ')+'. ');
-  el.append(r.faltando.includes('valor')||r.faltando.includes('desc')?'Complete o que faltou e toque em Adicionar.':'Confira e toque em Adicionar.');
+  el.append(r.faltando.includes('valor')||(r.tipo!=='transferencia'&&r.faltando.includes('desc'))?'Complete o que faltou e toque em Adicionar.':'Confira e toque em Adicionar.');
 }
 $('#f-fala').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();aplicarFala()}});
 $('#f-fala').addEventListener('change',aplicarFala);
@@ -974,7 +1159,7 @@ function renderComp(){
   $('#compTipo').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===CP.tipo));
   $('#compPagos').checked=CP.pagos;
   const conta=r=>!CP.pagos||r.pago;
-  const tot=ms.map(m=>{let rec=0,des=0;for(const r of rows.values())if(r.venc&&r.venc.startsWith(m)&&conta(r)){if(r.tipo==='receita')rec+=+r.valor||0;else des+=+r.valor||0}return{m,rec,des,sal:rec-des}});
+  const tot=ms.map(m=>{let rec=0,des=0;for(const r of rows.values())if(r.venc&&r.venc.startsWith(m)&&conta(r)){if(r.tipo==='receita')rec+=+r.valor||0;else if(r.tipo==='despesa')des+=+r.valor||0}return{m,rec,des,sal:rec-des}});
   const n=ms.length,sR=tot.reduce((a,t)=>a+t.rec,0),sD=tot.reduce((a,t)=>a+t.des,0),saldo=sR-sD;
   const nome=m=>MES3[+m.slice(5)-1]+(ms[0].slice(0,4)!==ms[n-1].slice(0,4)?'/'+m.slice(2,4):'');
   const caro=tot.reduce((a,t)=>t.des>a.des?t:a,tot[0]);
@@ -1024,9 +1209,11 @@ $('#excluir').onclick=async()=>{
     toastMsg('Apagando seus dados…');
     const uid=u.uid,ids=[...rows.keys()];
     for(let i=0;i<ids.length;i+=400){const b=FB.fs.writeBatch(FB.db);ids.slice(i,i+400).forEach(id=>b.delete(FB.fs.doc(FB.db,'users',uid,'lancamentos',id)));await b.commit()}
+    const cids=[...contas.keys()];
+    if(cids.length){const b=FB.fs.writeBatch(FB.db);cids.slice(0,400).forEach(id=>b.delete(FB.fs.doc(FB.db,'users',uid,'contas',id)));await b.commit()}
     await FB.fs.deleteDoc(FB.fs.doc(FB.db,'lembretes',uid));
     if(NATIVO&&PL.FirebaseMessaging)try{await PL.FirebaseMessaging.deleteToken()}catch(e){}
-    try{localStorage.removeItem('fin-token');localStorage.removeItem('fin-lanc')}catch(e){}
+    try{localStorage.removeItem('fin-token');localStorage.removeItem('fin-lanc');localStorage.removeItem('fin-contas');localStorage.removeItem('fin-ultconta')}catch(e){}
     await FB.authM.deleteUser(u);
     toastMsg('Sua conta e seus dados foram excluídos.');
   }catch(e){console.error(e);toastMsg('Não foi possível excluir tudo ('+(e.code||e.message)+'). Tente de novo.')}
@@ -1046,6 +1233,7 @@ function pedirSenha(email){return new Promise(res=>{
 if(NATIVO&&PL.App)PL.App.addListener('backButton',()=>{
   if(!$('#ask').hidden){$('#ask').hidden=true;return}
   if(!$('#lemb').hidden){$('#lemb').hidden=true;lembMsg=null;return}
+  if(!$('#cdlg').hidden){if(cEdit!==null){cEdit=null;renderContasDlg()}else $('#cdlg').hidden=true;return}
   if($('#formwrap').classList.contains('open')){closeForm();return}
   if(S.view==='comp'){irPara('mes');return}
   PL.App.minimizeApp?PL.App.minimizeApp():PL.App.exitApp();

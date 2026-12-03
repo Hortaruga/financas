@@ -54,7 +54,7 @@ function numeroBR(s) {
   return parseFloat(s.replace(',', '.'));
 }
 
-export function interpretar(frase, { hoje = new Date(), baseYm = null, categorias = [] } = {}) {
+export function interpretar(frase, { hoje = new Date(), baseYm = null, categorias = [], contas = [] } = {}) {
   const original = String(frase || '').trim();
   let t = ' ' + sem(original).replace(/[!?;]/g, ' ').replace(/\s+/g, ' ') + ' ';
   const out = { tipo: 'despesa', desc: '', cat: '', valor: null, venc: null, pago: false };
@@ -138,6 +138,33 @@ export function interpretar(frase, { hoje = new Date(), baseYm = null, categoria
     }
   }
   tira(/\b(reais|real|centavos?|conto|contos|pila|pilas)\b/g);
+
+  // ----- contas (bancos) e transferência -----
+  // contas: [{id, nome}]. Acha os nomes citados na frase, na ordem em que aparecem.
+  const achadas = [];
+  for (const c of contas) {
+    const n = sem(String(c.nome || '')).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!n) continue;
+    const re = new RegExp('\\b(?:(do|da|de|dos|das|no|na|pelo|pela|com o|com a|com|pro|pra|para o|para a|para|pro o) )?' + n.replace(/ /g, '\\s+') + '\\b');
+    const mm = t.match(re);
+    if (mm) achadas.push({ id: c.id, pos: mm.index, prep: mm[1] || '', txt: mm[0], len: n.length });
+  }
+  // nomes contidos em outros ("Itaú" e "Itaú Poupança"): fica o mais longo
+  const contasAchadas = achadas.filter(a => !achadas.some(b => b !== a && b.len > a.len && b.pos <= a.pos && b.pos + b.txt.length >= a.pos + a.txt.length)).sort((a, b) => a.pos - b.pos);
+  const TRANSF = /\b(transferi|transferir|transfere|transferencia|transferindo|passei|passar|mandei|mandar|enviei|enviar|movi|mover|guardei|guardar|apliquei|aplicar|resgatei|resgatar)\b/;
+  if (contasAchadas.length >= 2 && (TRANSF.test(t) || /^(de|do|da)$/.test(contasAchadas[0].prep))) {
+    const destino = contasAchadas.find(a => /^(pro|pra|para)/.test(a.prep)) || contasAchadas[1];
+    const origem = contasAchadas.find(a => a !== destino && /^(do|da|de|dos|das)$/.test(a.prep)) || contasAchadas.find(a => a !== destino);
+    out.tipo = 'transferencia'; out.de = origem.id; out.para = destino.id; out.cat = '';
+    out.pago = /\b(transferi|passei|mandei|enviei|movi|guardei|apliquei|resgatei)\b/.test(t) || out.pago;
+    for (const a of [origem, destino]) t = t.replace(a.txt, ' ');
+    tira(/\b(transferi|transferir|transfere|transferencia|transferindo|passei|passar|mandei|mandar|enviei|enviar|movi|mover|guardei|guardar|apliquei|aplicar|resgatei|resgatar|uma|um|de|do|da)\b/g);
+    let d = t.replace(/\s+/g, ' ').trim().replace(/^(pra|para|pro|de|do|da|no|na|e|o|a)\s+/, '').replace(/\s+(pra|para|pro|de|do|da|no|na|e|o|a)$/, '').trim();
+    out.desc = d ? d.charAt(0).toUpperCase() + d.slice(1) : 'Transferência';
+    out.faltando = ['valor', 'venc'].filter(k => !out[k]);
+    return out;
+  }
+  if (contasAchadas.length) { out.conta = contasAchadas[0].id; t = t.replace(contasAchadas[0].txt, ' '); }
 
   // ----- categoria -----
   if ((m = t.match(/\bcategoria\s+([a-z0-9]+(?:\s+[a-z0-9]+)?)\b/))) {
